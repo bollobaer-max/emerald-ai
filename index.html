@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emerald AI Player</title>
+<meta name="theme-color" content="#1f1c3d">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emerald AI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='6' width='32' height='20' rx='7' fill='%234f48a8'/%3E%3Crect x='9' y='10' width='14' height='10' fill='%2345d69b'/%3E%3C/svg%3E">
+<style>
+:root{
+  --page:#1f1c3d; --shell:#4f48a8; --shell-light:#6f68cc; --shell-dark:#37317f; --well:#141129;
+  --panel:#2a2653; --line:#443f7c; --text:#f1f0fb; --muted:#bab5de; --key:#d3cff0; --key-ink:#28234f;
+  --emerald:#45d69b; --emerald-ink:#06271a; --amber:#ffcb66; --ruby:#ff8d99;
+  --round:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 var(--body);
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--round);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:1.35rem} h2{font-size:1.15rem} h3{font-size:1rem}
+p{margin:0}
+[hidden]{display:none!important}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+.num{font-variant-numeric:tabular-nums}
+
+button,.filebtn,select,input[type=text],input[type=number],textarea{font:inherit;color:inherit}
+button,.filebtn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:42px;padding:.45em 1em;
+  border:1px solid var(--line);border-radius:10px;background:#353068;cursor:pointer;font-weight:600;line-height:1.2;text-align:center}
+button:hover:not(:disabled),.filebtn:hover{background:#403a7c}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--emerald);border-color:var(--emerald);color:var(--emerald-ink)}
+.primary:hover:not(:disabled){background:#62e2af}
+.plain{background:none;border-color:transparent;padding-inline:.5em;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+:focus-visible,.filebtn:focus-within{outline:3px solid var(--amber);outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+select,input[type=text],input[type=number],textarea{background:var(--well);border:1px solid var(--line);border-radius:8px;padding:.5em .7em;min-height:42px}
+textarea{width:100%;resize:vertical;line-height:1.5}
+label{display:block}
+
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.switch{display:flex;align-items:center;gap:10px;border:0;padding:0;margin:0}
+.switch legend{float:left;padding:0;color:var(--muted)}
+.seg{display:flex;background:var(--well);border-radius:12px;padding:3px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:.4em 1.1em;border-radius:9px;font-weight:600}
+.seg input:checked+span{background:var(--key);color:var(--key-ink)}
+.seg input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+
+.banner{border-radius:10px;padding:12px 14px;margin-bottom:14px;background:#4a3a1c;color:#ffe9bd;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.banner.bad{background:#54213a;color:#ffdbe1}
+.banner button{flex:none}
+
+main{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:800px){main{grid-template-columns:minmax(340px,460px) minmax(0,1fr);align-items:start}.console{position:sticky;top:12px}}
+@media (min-width:1240px){.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);gap:0 32px;align-items:start}}
+
+/* The handheld: the one loud element */
+.shell{background:linear-gradient(180deg,var(--shell-light),var(--shell) 22%,var(--shell));border-radius:34px 34px 60px 60px;padding:12px 18px 20px;
+  box-shadow:inset 0 2px 0 #8d87e0,inset 0 -8px 0 var(--shell-dark);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.shoulders{display:flex;justify-content:space-between;align-items:center;margin:0 6px 8px}
+.shell .key{touch-action:none;border:0;background:var(--key);color:var(--key-ink);font-family:var(--round);font-weight:700;box-shadow:0 3px 0 var(--shell-dark)}
+.shell .key:hover{background:#e4e1f8}
+.shell .key.down{transform:translateY(3px);box-shadow:none;background:var(--emerald)}
+.shoulders .key{min-height:32px;padding:.1em 1.7em;border-radius:14px 14px 8px 8px}
+.led{display:flex;align-items:center;gap:7px;font-size:.875rem;color:#e6e3ff}
+.led::before{content:"";width:9px;height:9px;border-radius:50%;background:#2d2866}
+.led.on::before{background:var(--emerald);box-shadow:0 0 8px var(--emerald)} .led.think::before{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.bezel{position:relative;background:var(--well);border-radius:14px;padding:12px}
+#screen{display:block;width:100%!important;height:auto!important;aspect-ratio:3/2;background:#000;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;pointer-events:none;border-radius:2px}
+.empty{position:absolute;inset:12px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;background:var(--well);padding:12px}
+.pad{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-top:16px}
+.dpad{display:grid;grid-template:repeat(3,44px)/repeat(3,44px)}
+.dpad .key{padding:0;min-height:0;border-radius:6px}
+.dpad [data-key=UP]{grid-area:1/2}.dpad [data-key=LEFT]{grid-area:2/1}.dpad [data-key=RIGHT]{grid-area:2/3}.dpad [data-key=DOWN]{grid-area:3/2}
+.dpad i{grid-area:2/2;background:var(--key);box-shadow:0 3px 0 var(--shell-dark)}
+.mid{display:flex;flex-direction:column;gap:12px;align-items:center;align-self:end}
+.mid .key{min-height:32px;padding:.1em 1em;border-radius:16px;font-size:.875rem}
+.ab{position:relative;width:124px;height:112px}
+.ab .key{position:absolute;width:58px;height:58px;border-radius:50%;padding:0;font-size:1.2rem}
+.ab [data-key=A]{right:0;top:8px}.ab [data-key=B]{left:0;bottom:4px}
+.gamebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.gamebar label.inline{display:flex;align-items:center;gap:8px}
+
+section.block{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+section.block>h2{margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.spread{justify-content:space-between}
+.grow{flex:1 1 220px;min-width:0}
+progress{appearance:none;-webkit-appearance:none;width:100%;height:12px;border:0;border-radius:6px;background:var(--well);overflow:hidden;display:block}
+progress::-webkit-progress-bar{background:var(--well)} progress::-webkit-progress-value{background:var(--emerald)} progress::-moz-progress-bar{background:var(--emerald)}
+.loadbox{margin-top:12px} .loadbox p{margin-top:6px}
+#toggleAI{min-width:150px;min-height:50px;font-size:1.1rem}
+.dock{display:flex;gap:12px;align-items:center;margin-top:14px} #dockLive{display:none}
+/* On a phone the start button and the current thought stay in reach below the game */
+@media (max-width:799px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .dock{position:fixed;z-index:5;left:0;right:0;bottom:0;margin:0;min-height:76px;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line)}
+  .dock .grow{flex:1 1 0}
+  #dockLive:not(:empty){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+  #dockLive:not(:empty)+#aiHint{display:none}
+}
+@media (hover:none) and (pointer:coarse){.keys-help{display:none}}
+#toggleAI.running{background:var(--amber);border-color:var(--amber);color:#3a2700}
+
+#live{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--panel);min-height:3.1em;overflow-wrap:anywhere}
+#log{list-style:none;margin:0;padding:0;max-height:min(56vh,520px);overflow:auto;overscroll-behavior:contain}
+#log li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:2px 12px;padding:9px 4px 9px 0;border-top:1px solid var(--line)}
+#log li:first-child{border-top:0}
+.chip{justify-self:start;align-self:start;font-family:var(--round);font-weight:700;background:var(--key);color:var(--key-ink);border-radius:7px;padding:.08em .55em;font-size:.9rem;white-space:nowrap}
+.chip.note{background:none;color:var(--muted);padding-inline:0;font-family:var(--body);font-weight:600}
+#log .what{overflow-wrap:anywhere} #log .meta{grid-column:2;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+#log .warn{color:var(--amber)}
+#log details{grid-column:2;font-size:.875rem} #log summary,details.sub>summary{cursor:pointer;color:var(--muted)}
+#log img{display:block;width:240px;max-width:100%;image-rendering:pixelated;margin:8px 0;border-radius:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font:.875rem/1.5 var(--body);color:var(--text);background:var(--well);border-radius:8px;padding:10px 12px}
+
+.field{margin-top:16px} .field:first-of-type{margin-top:0}
+.field>label{font-weight:600;margin-bottom:4px} .field .hint{color:var(--muted);font-size:.875rem;margin-bottom:6px}
+.field .row{margin-top:6px}
+details.sub{margin-top:14px} details.sub>*:not(summary){margin-top:8px}
+.settings{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.settings input[type=number]{width:104px} .settings input[type=checkbox]{width:24px;height:24px;accent-color:var(--emerald);justify-self:end}
+.saves{list-style:none;padding:0;margin:8px 0 0} .saves li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.importbox{background:var(--panel);border-radius:10px;padding:14px;margin-top:12px}
+.importbox .row{margin-top:10px} .check{display:flex;gap:10px;align-items:center;margin-top:10px} .check input{width:22px;height:22px;accent-color:var(--emerald)}
+#journal{margin:8px 0 0;padding-left:0;list-style:none;max-height:240px;overflow:auto;font-size:.925rem} #journal li{padding:4px 0}
+@media (max-width:420px){.shell{padding-inline:12px}.bezel{padding:8px}.empty{inset:8px}.dpad{grid-template:repeat(3,40px)/repeat(3,40px)}.ab{width:112px}.ab .key{width:54px;height:54px}#log li{grid-template-columns:68px minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.shell .key{transition:transform .05s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Emerald AI Player</h1>
+  <fieldset class="switch"><legend>Running on</legend>
+    <div class="seg">
+      <label><input type="radio" name="device" value="pc"><span>PC</span></label>
+      <label><input type="radio" name="device" value="iphone"><span>iPhone</span></label>
+    </div>
+  </fieldset>
+</header>
+<div id="banner" class="banner" role="alert" hidden><p></p><button type="button">Close</button></div>
+
+<main>
+  <section class="console" aria-label="Game">
+    <div class="shell">
+      <div class="shoulders">
+        <button type="button" class="key" data-key="L" aria-label="L button">L</button>
+        <span id="led" class="led">Off</span>
+        <button type="button" class="key" data-key="R" aria-label="R button">R</button>
+      </div>
+      <div class="bezel">
+        <canvas id="screen" width="240" height="160" aria-label="Game screen"></canvas>
+        <div id="empty" class="empty">
+          <p id="emptyText">Choose your Pokémon Emerald ROM file to start.</p>
+          <button type="button" id="resumeGame" class="primary" hidden></button>
+          <label class="filebtn">Choose ROM file<input type="file" class="romInput" accept=".gba,.gb,.gbc"></label>
+          <p class="small muted">The file stays in this browser.</p>
+        </div>
+      </div>
+      <div class="pad">
+        <div class="dpad">
+          <button type="button" class="key" data-key="UP" aria-label="Up">▲</button>
+          <button type="button" class="key" data-key="LEFT" aria-label="Left">◀</button><i></i>
+          <button type="button" class="key" data-key="RIGHT" aria-label="Right">▶</button>
+          <button type="button" class="key" data-key="DOWN" aria-label="Down">▼</button>
+        </div>
+        <div class="mid">
+          <button type="button" class="key" data-key="SELECT">Select</button>
+          <button type="button" class="key" data-key="START">Start</button>
+        </div>
+        <div class="ab">
+          <button type="button" class="key" data-key="B" aria-label="B button">B</button>
+          <button type="button" class="key" data-key="A" aria-label="A button">A</button>
+        </div>
+      </div>
+    </div>
+    <div class="gamebar">
+      <label class="inline">Speed <select id="speed"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="6">6x</option></select></label>
+      <button type="button" id="pauseGame" disabled>Pause game</button>
+      <button type="button" id="sound" aria-pressed="false">Sound off</button>
+      <label class="filebtn" id="changeRom" hidden>Change ROM<input type="file" class="romInput" accept=".gba,.gb,.gbc"></label>
+    </div>
+    <p id="gameStatus" class="small muted num" style="margin-top:8px">No game loaded.</p>
+    <details class="sub"><summary>Saves</summary>
+      <p class="small muted">The game position is saved automatically and restored when you come back. The AI also adds a checkpoint every 40 turns, at new places and after each badge.</p>
+      <div class="row"><button type="button" id="saveNow" disabled>Save checkpoint</button><button type="button" id="resetConsole" disabled>Restart game</button></div>
+      <ul id="saves" class="saves"></ul>
+    </details>
+    <details class="sub keys-help"><summary>Keyboard</summary>
+      <p class="small muted">Arrow keys move. X is A, Z is B, Enter is Start, Backspace is Select, A and S are L and R.</p>
+    </details>
+  </section>
+
+  <div class="side">
+    <div>
+      <section class="block" aria-labelledby="hAI">
+        <h2 id="hAI">AI control panel</h2>
+        <div class="row">
+          <label class="grow"><span class="small muted">Model</span><br><select id="model" style="width:100%"></select></label>
+          <button type="button" id="loadModel" style="align-self:end">Load AI model</button>
+        </div>
+        <div class="loadbox">
+          <progress id="bar" max="100" value="0" aria-label="Model loading progress"></progress>
+          <p id="loadText" class="small muted num">The model isn't loaded yet.</p>
+        </div>
+        <div class="dock">
+          <button type="button" id="toggleAI" class="primary" disabled>Start AI</button>
+          <div class="grow"><p id="dockLive" class="small" aria-hidden="true"></p><p id="aiHint" class="small muted num">Load a game and a model first.</p></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="hLog">
+        <div class="row spread" style="margin-bottom:10px"><h2 id="hLog">AI thought and action log</h2><button type="button" id="clearLog" class="plain small">Clear log</button></div>
+        <p id="live" class="muted">Nothing yet. Each move shows up here with the AI's reason.</p>
+        <ol id="log" aria-label="Past turns" tabindex="0"></ol>
+      </section>
+    </div>
+
+    <div>
+      <section class="block" aria-labelledby="hNotes">
+        <h2 id="hNotes">AI notes</h2>
+        <div class="field">
+          <label for="notes">Notes for this run</label>
+          <p class="hint">The AI rewrites these as it plays. You can edit them too.</p>
+          <textarea id="notes" rows="5" spellcheck="false"></textarea>
+          <div class="row"><button type="button" id="clearNotes">Clear Notes</button><span id="notesState" class="small muted" role="status"></span></div>
+        </div>
+        <div class="field">
+          <label for="lessons">Lessons for later runs</label>
+          <p class="hint">One lesson per line. The AI adds to these and reads them in every run.</p>
+          <textarea id="lessons" rows="6" spellcheck="false"></textarea>
+          <div class="row"><button type="button" id="clearLessons">Clear lessons</button><button type="button" id="newRun">Start a new run</button></div>
+        </div>
+        <div class="field">
+          <label for="goal">Goal</label>
+          <p class="hint">Leave empty to follow the story automatically.</p>
+          <input type="text" id="goal" style="width:100%" autocomplete="off">
+        </div>
+        <details class="sub"><summary>Run history</summary><ul id="journal"></ul></details>
+      </section>
+
+      <section class="block" aria-labelledby="hMove">
+        <h2 id="hMove">Move to another device</h2>
+        <p class="small muted">The export file holds the notes, lessons, run history, explored map and, if you want, the game position. It never contains the ROM.</p>
+        <label class="check"><input type="checkbox" id="exportGame" checked> Include the game position</label>
+        <div class="row" style="margin-top:12px"><button type="button" id="export">Export</button><label class="filebtn">Import<input type="file" id="importFile"></label><span id="moveState" class="small muted" role="status"></span></div>
+        <div id="importBox" class="importbox" hidden>
+          <p id="importSummary"></p>
+          <label class="check" id="importGameRow"><input type="checkbox" id="importGame" checked> Continue from the exported game position</label>
+          <div class="row"><button type="button" id="importMerge" class="primary">Add to what's here</button><button type="button" id="importReplace">Replace what's here</button><button type="button" id="importCancel" class="plain">Cancel</button></div>
+        </div>
+      </section>
+
+      <details class="sub"><summary>AI settings</summary>
+        <div class="settings">
+          <label for="freeze">Freeze the game while the AI thinks</label><input type="checkbox" id="freeze">
+          <label for="wait">Longest wait after a press (ms)</label><input type="number" id="wait" min="100" max="6000" step="100">
+          <label for="maxSteps">Most steps per walking move</label><input type="number" id="maxSteps" min="1" max="8">
+          <label for="notesEvery">Update notes every (turns)</label><input type="number" id="notesEvery" min="1" max="50">
+        </div>
+      </details>
+      <details class="sub"><summary>What the AI reads from the game</summary><pre id="facts">Load a game to see this.</pre></details>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+/* ------------------------------------------------------------------ *
+ * 1. Constants
+ * ------------------------------------------------------------------ */
+const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const MGBA_BASE = 'https://cdn.jsdelivr.net/npm/@thenick775/mgba-wasm@2.7.1/dist/';
+const ASSET_CACHE = 'emerald-ai-assets-v1';
+
+const MODELS = {
+  'qwen-2b': {
+    name: 'Qwen3.5 2B, plays best (2.2 GB)', id: 'onnx-community/Qwen3.5-2B-ONNX-OPT',
+    dtype: { embed_tokens: 'q4', vision_encoder: 'fp16', decoder_model_merged: 'q4' },
+  },
+  'qwen-0.8b': {
+    name: 'Qwen3.5 0.8B, faster (0.9 GB)', id: 'onnx-community/Qwen3.5-0.8B-ONNX-OPT',
+    dtype: { embed_tokens: 'q4', vision_encoder: 'fp16', decoder_model_merged: 'q4' },
+  },
+  'qwen-0.8b-compact': {
+    name: 'Qwen3.5 0.8B compact (0.65 GB)', id: 'onnx-community/Qwen3.5-0.8B-ONNX-OPT',
+    dtype: { embed_tokens: 'q4f16', vision_encoder: 'q4f16', decoder_model_merged: 'q4f16' },
+  },
+  'smolvlm-256m': {
+    name: 'SmolVLM 256M, last resort (0.2 GB)', id: 'HuggingFaceTB/SmolVLM-256M-Instruct',
+    dtype: { embed_tokens: 'fp16', vision_encoder: 'q4', decoder_model_merged: 'q4' },
+  },
+};
+const Q4_ONLY = { embed_tokens: 'q4', vision_encoder: 'q4', decoder_model_merged: 'q4' };
+
+// What the PC / iPhone switch changes.
+const DEVICES = {
+  pc:     { model: 'qwen-2b',           notesEvery: 4, maxTokens: 260, lessonChars: 900, history: 6 },
+  iphone: { model: 'qwen-0.8b-compact', notesEvery: 8, maxTokens: 190, lessonChars: 450, history: 4 },
+};
+
+const BUTTONS = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'A', 'B', 'START'];
+const DIRS = { DOWN: [0, 1, 1], UP: [0, -1, 2], LEFT: [-1, 0, 3], RIGHT: [1, 0, 4] };
+const DIR_NAME = { 1: 'DOWN', 2: 'UP', 3: 'LEFT', 4: 'RIGHT' };
+const PRESS_FRAMES = 9;        // 150 ms of game time at 60 frames per second
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_PHONE = IS_IOS || /Android/.test(navigator.userAgent);
+
+/* ------------------------------------------------------------------ *
+ * 2. Small helpers: storage, banner, cached downloads
+ * ------------------------------------------------------------------ */
+const store = {
+  get(k, d = '') { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set(k, v) {
+    try { localStorage.setItem(k, v); return true; }
+    catch { banner('This browser could not save. Storage may be full or blocked by private browsing.', true); return false; }
+  },
+  del(k) { try { localStorage.removeItem(k); } catch { /* nothing to remove */ } },
+  json(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  setJson(k, v) { return this.set(k, JSON.stringify(v)); },
+};
+
+function banner(text, bad = false) {
+  const b = $('banner');
+  b.querySelector('p').textContent = text;
+  b.classList.toggle('bad', bad);
+  b.hidden = !text;
+}
+$('banner').querySelector('button').onclick = () => { $('banner').hidden = true; };
+
+// Download once, then always serve from the Cache API so the app works offline.
+async function cachedAsset(url, onProgress) {
+  let cache = null;
+  try { cache = await caches.open(ASSET_CACHE); } catch { /* no Cache API: download each time */ }
+  const hit = cache && await cache.match(url);
+  if (hit) return new Uint8Array(await hit.arrayBuffer());
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Download failed (${res.status}): ${url}`);
+  const total = Number(res.headers.get('content-length')) || 0;
+  const chunks = []; let got = 0;
+  const reader = res.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    onProgress?.(got, total);
+  }
+  const out = new Uint8Array(got); let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  try { await cache?.put(url, new Response(out, { headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream' } })); } catch { /* storage full: keep going */ }
+  return out;
+}
+
+const bytesToText = (b) => new TextDecoder().decode(b);
+const blobUrl = (data, type) => URL.createObjectURL(new Blob([data], { type }));
+
+function toBase64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const fromBase64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function pipeBytes(bytes, stream) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+}
+const gzip = (b) => pipeBytes(b, new CompressionStream('gzip'));
+const gunzip = (b) => pipeBytes(b, new DecompressionStream('gzip'));
+
+/* ------------------------------------------------------------------ *
+ * 3. Emulator (mGBA compiled to WebAssembly)
+ * ------------------------------------------------------------------ */
+const emu = {
+  M: null, rom: null, romName: '', base: '', code: '', title: '', isGBA: false,
+  frame: 0, loaded: false, hooks: new Set(), holds: new Set(), down: new Set(), bootPromise: null,
+
+  boot(onText) {
+    return this.bootPromise ??= (async () => {
+      onText?.('Getting the emulator ready…');
+      let src = bytesToText(await cachedAsset(MGBA_BASE + 'mgba.js'));
+      const [wasm, data] = await Promise.all([cachedAsset(MGBA_BASE + 'mgba.wasm'), cachedAsset(MGBA_BASE + 'mgba.data')]);
+      // The emulator starts worker threads from its own file. Running it from a blob URL keeps
+      // that same-origin, and exposing the heap lets the app read the game's memory.
+      const patch = (from, to) => {
+        if (!src.includes(from)) throw new Error('The emulator file has an unexpected format.');
+        src = src.replace(from, to);
+      };
+      patch('new Worker(new URL("mgba.js",import.meta.url)', 'new Worker(import.meta.url');
+      patch('HEAPU8=new Uint8Array(b);', 'HEAPU8=new Uint8Array(b);if(typeof Module!=="undefined"&&Module)Module["HEAPU8"]=HEAPU8;');
+      const jsUrl = blobUrl(src, 'text/javascript');
+      const urls = { 'mgba.wasm': blobUrl(wasm, 'application/wasm'), 'mgba.data': blobUrl(data, 'application/octet-stream') };
+
+      const canvas = $('screen');
+      const original = canvas.getContext.bind(canvas);
+      canvas.getContext = (type, attrs) => original(type, { ...attrs, preserveDrawingBuffer: true }); // so screenshots aren't blank
+      const mGBA = (await import(jsUrl)).default;
+      const M = await mGBA({ canvas, locateFile: (p) => urls[p] ?? p, print: () => {}, printErr: (t) => console.debug('[mGBA]', t) });
+      await M.FSInit();
+      M.toggleInput(false);           // this page handles the keyboard, so typing in the notes works
+      this.M = M;
+      return M;
+    })().catch((e) => { this.bootPromise = null; throw e; });
+  },
+
+  parseHeader(rom) {
+    const ascii = (a, n) => String.fromCharCode(...rom.subarray(a, a + n)).replace(/[^\x20-\x7e]/g, '').trim();
+    this.isGBA = rom.length > 0xC0 && rom[0xB2] === 0x96;
+    this.title = this.isGBA ? ascii(0xA0, 12) : ascii(0x134, 15);
+    this.code = this.isGBA ? ascii(0xAC, 4) : '';
+  },
+
+  async start(bytes, name) {
+    const M = await this.boot((t) => { $('emptyText').textContent = t; });
+    this.romName = name.replace(/[^\w.-]+/g, '_').replace(/^\.+/, '') || 'game.gba';
+    this.base = this.romName.replace(/\.[^.]*$/, '');
+    const path = `${M.filePaths().gamePath}/${this.romName}`;
+    if (bytes) {
+      const isGBA = bytes.length > 0xC0 && bytes[0xB2] === 0x96;
+      const isGB = bytes.length > 0x150 && bytes[0x104] === 0xCE && bytes[0x105] === 0xED;
+      if (!isGBA && !isGB) throw new Error('That file is not a Game Boy or Game Boy Advance ROM. If it is a .zip, unpack it first.');
+      M.FS.writeFile(path, bytes);
+    } else bytes = M.FS.readFile(path);
+    this.loaded = false; this.rom = bytes; this.parseHeader(bytes); gameData.reset();
+    M.setCoreSettings({ rewindEnable: false, autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, allowOpposingDirections: false });
+    M.setFastForwardMultiplier(settings.speed);
+    M.setVolume(settings.sound ? 0.6 : 0);
+    if (!M.loadGame(path)) throw new Error('The emulator could not open this ROM.');
+    M.addCoreCallbacks({
+      videoFrameEndedCallback: () => {
+        this.frame++;
+        for (const h of this.hooks) h();
+      },
+      saveDataUpdatedCallback: () => this.syncSoon(),
+      coreCrashedCallback: () => banner('The game crashed. Load a checkpoint or restart the game.', true),
+    });
+    this.holds.clear(); this.down.clear(); this.loaded = true;
+    store.set('poke_ai_rom', this.romName);
+    M.FSSync().catch(() => banner('The game could not be stored for next time. Check the free space on this device.'));
+  },
+
+  syncTimer: 0,
+  syncSoon() { clearTimeout(this.syncTimer); this.syncTimer = setTimeout(() => this.M?.FSSync().catch(() => {}), 1500); },
+
+  // The game is paused while at least one reason to hold it exists.
+  hold(reason) { if (!this.loaded) return; if (!this.holds.size) this.M.pauseGame(); this.holds.add(reason); refreshGameBar(); },
+  release(reason) { if (!this.holds.delete(reason) || !this.loaded) return; if (!this.holds.size) this.M.resumeGame(); refreshGameBar(); },
+
+  keyDown(k) { if (this.loaded) { this.down.add(k); this.M.buttonPress(k.toLowerCase()); } },
+  keyUp(k) { if (this.loaded) { this.down.delete(k); this.M.buttonUnpress(k.toLowerCase()); } },
+
+  // Runs fn once per emulated frame until it returns true. Presses are therefore exact at any speed.
+  perFrame(fn) {
+    return new Promise((resolve) => {
+      const first = this.frame; let seen = this.frame;
+      const finish = (ok) => { this.hooks.delete(hook); clearInterval(dog); resolve(ok); };
+      const hook = () => { let end = true; try { end = fn(this.frame - first); } catch (e) { console.error(e); } if (end) finish(true); };
+      const dog = setInterval(() => { if (this.frame === seen && !this.holds.size) finish(false); seen = this.frame; }, 3000);
+      this.hooks.add(hook);
+    });
+  },
+
+  async tap(button, frames = PRESS_FRAMES) {
+    this.keyDown(button);
+    await this.perFrame((f) => f >= frames);
+    this.keyUp(button);
+  },
+
+  // Holds a direction until the character has started its last step, then lets go.
+  async walk(button, steps) {
+    let last = gameData.position(), moved = 0, idle = 0, result = 'blocked';
+    if (!last) { await this.tap(button, 12); return { moved: 0, result: 'pressed' }; }
+    const facing = last.facing;
+    this.keyDown(button);
+    await this.perFrame(() => {
+      const p = gameData.position();
+      if (!p || !gameData.fieldIsFree()) { result = 'scene change'; return true; }
+      if (p.key !== last.key) { result = 'new map'; return true; }
+      if (p.x !== last.x || p.y !== last.y) {
+        moved++; idle = 0; last = p; atlas.visit(p);
+        if (moved >= steps) { result = 'moved'; return true; }
+      } else idle++;
+      return idle > (moved ? 22 : 30);
+    });
+    this.keyUp(button);
+    if (moved && result === 'blocked') result = 'moved, then blocked';
+    if (!moved && result === 'blocked' && (gameData.position()?.facing ?? facing) !== facing) result = 'turned, then blocked';
+    return { moved, result };
+  },
+
+  shotCanvas: Object.assign(document.createElement('canvas'), { width: 240, height: 160 }),
+  bigCanvas: Object.assign(document.createElement('canvas'), { width: 480, height: 320 }),
+  // Returns the current frame as a PNG data URL plus a small grey copy for the "did anything change" check.
+  capture() {
+    const c = this.shotCanvas, x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingEnabled = false;
+    x.drawImage($('screen'), 0, 0, 240, 160);
+    const d = x.getImageData(0, 0, 240, 160).data, grey = new Float32Array(60 * 40);
+    for (let y = 0; y < 160; y++) for (let i = 0; i < 240; i++) {
+      const p = (y * 240 + i) * 4;
+      grey[(y >> 2) * 60 + (i >> 2)] += (d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11) / 16;
+    }
+    const b = this.bigCanvas.getContext('2d');
+    b.imageSmoothingEnabled = false; b.drawImage(c, 0, 0, 480, 320);
+    return { dataUrl: this.bigCanvas.toDataURL('image/png'), thumb: c.toDataURL('image/png'), grey };
+  },
+
+  statePath(slot) { return `${this.M.filePaths().saveStatePath}/${this.base}.ss${slot}`; },
+  saveSlot(slot) { const ok = this.M.saveState(slot); this.syncSoon(); return ok; },
+  loadSlot(slot) { return this.M.loadState(slot); },
+  autosave() { if (this.loaded) { try { this.M.forceAutoSaveState(); this.syncSoon(); } catch (e) { console.warn(e); } } },
+};
+
+/* ------------------------------------------------------------------ *
+ * 4. Reading Pokémon Emerald (English) from the emulator's memory
+ *    Addresses come from the public pret/pokeemerald symbol map.
+ * ------------------------------------------------------------------ */
+const A = {
+  gMain: 0x030022c0, save1: 0x03005d8c, save2: 0x03005d90, partyCount: 0x020244e9, party: 0x020244ec,
+  mapHeader: 0x02037318, backupMap: 0x03005dc0, objects: 0x02037350, avatar: 0x02037590, lock: 0x03000f2c,
+  text: 0x02021fc4, msgBox: 0x020375bc, battleText: 0x02022e2c, battleFlags: 0x02022fec, battlers: 0x0202406c, battleMons: 0x02024084,
+  outcome: 0x0202433a, actionCur: 0x020244ac, moveCur: 0x020244b0, control: 0x03005d60, tasks: 0x03005e00, menu: 0x0203cd90,
+  startCur: 0x0203760e, startCount: 0x0203760f, startActs: 0x02037610,
+  species: 0x083185c8, moves: 0x0831977c, moveData: 0x0831c898, types: 0x0831ae38, typeChart: 0x0831ace8, sections: 0x085a147c, mapGroups: 0x08486578,
+  CB2_Overworld: 0x08085e5c, CB2_OverworldBasic: 0x08085e50, CB2_Naming: 0x080e4f58, CB2_Clock: 0x08134c9c, CB2_Starter: 0x081341e0,
+  CB2_Bag: 0x081aad5c, CB2_Party: 0x081b01b0, CB2_MainMenu: 0x0802f6b0, CB2_Evolution: 0x0813e3a4, CB2_Intro: 0x0816cc00,
+  chooseAction: 0x08057588, chooseMove: 0x08057bfc, chooseTarget: 0x08057824, battleYesNo: 0x080599d4, yesNoTask: 0x080e215c, multiTask: 0x080e2058, startTask: 0x0809fa34,
+};
+const START_ACTIONS = ['POKéDEX', 'POKéMON', 'BAG', 'POKéNAV', 'TRAINER CARD', 'SAVE', 'OPTION', 'EXIT', 'RETIRE', 'TRAINER CARD', 'REST', 'RETIRE', 'BAG'];
+const CTRL_LENGTH = [1, 2, 2, 2, 4, 2, 2, 1, 2, 1, 1, 3, 2, 2, 2, 1, 3, 2, 2, 2, 2, 1, 1, 1, 1];
+const SYMBOLS = { 0x00: ' ', 0x1b: 'é', 0x2d: '&', 0x2e: '+', 0x34: 'Lv', 0x35: '=', 0x36: ';', 0x53: 'PK', 0x54: 'MN', 0x55: 'POKé', 0x56: 'BL', 0x57: 'O', 0x58: 'C', 0x59: 'K',
+  0x5b: '%', 0x5c: '(', 0x5d: ')', 0x85: '<', 0x86: '>', 0xab: '!', 0xac: '?', 0xad: '.', 0xae: '-', 0xb0: '…', 0xb1: '"', 0xb2: '"', 0xb3: "'", 0xb4: "'", 0xb5: '♂', 0xb6: '♀', 0xb8: ',', 0xba: '/', 0xf0: ':' };
+const LEDGE = { RIGHT: 0x38, LEFT: 0x39, UP: 0x3a, DOWN: 0x3b };
+const EXIT_MAT = { 0x62: 'RIGHT', 0x63: 'LEFT', 0x64: 'UP', 0x65: 'DOWN', 0x6d: 'DOWN', 0x6e: 'DOWN' };
+const ORDER = ['GAEM', 'GAME', 'GEAM', 'GEMA', 'GMAE', 'GMEA', 'AGEM', 'AGME', 'AEGM', 'AEMG', 'AMGE', 'AMEG', 'EGAM', 'EGMA', 'EAGM', 'EAMG', 'EMGA', 'EMAG', 'MGAE', 'MGEA', 'MAGE', 'MAEG', 'MEGA', 'MEAG'];
+
+const gameData = {
+  ew: 0, iw: 0, state: 'none', tries: 0,   // state: none, searching, on, unsupported, modified
+  reset() { this.ew = this.iw = 0; this.state = 'none'; this.tries = 0; },
+  get on() { return this.state === 'on'; },
+
+  r8(a) {
+    const h = emu.M.HEAPU8, r = a >>> 24;
+    if (r === 2) return h[this.ew + (a & 0x3ffff)];
+    if (r === 3) return h[this.iw + (a & 0x7fff)];
+    if (r === 8 || r === 9) return emu.rom[a & 0x1ffffff] ?? 0;
+    return 0;
+  },
+  r16(a) { return this.r8(a) | (this.r8(a + 1) << 8); },
+  s16(a) { return (this.r16(a) << 16) >> 16; },
+  r32(a) { return (this.r16(a) | (this.r16(a + 2) << 16)) >>> 0; },
+
+  text(a, max = 400) {
+    let s = '';
+    for (let i = 0; i < max; i++) {
+      const c = this.r8(a + i);
+      if (c === 0xff) break;
+      if (c === 0xfc) { i += CTRL_LENGTH[this.r8(a + i + 1)] ?? 1; continue; }
+      if (c === 0xfd || c === 0xf7 || c === 0xf8 || c === 0xf9) { i++; continue; }
+      if (c === 0xfe || c === 0xfa || c === 0xfb) { s += ' '; continue; }
+      if (c >= 0xa1 && c <= 0xaa) s += c - 0xa1;
+      else if (c >= 0xbb && c <= 0xd4) s += String.fromCharCode(65 + c - 0xbb);
+      else if (c >= 0xd5 && c <= 0xee) s += String.fromCharCode(97 + c - 0xd5);
+      else s += SYMBOLS[c] ?? '';
+    }
+    return s.replace(/\s+/g, ' ').trim();
+  },
+
+  // Finds the Game Boy Advance work RAM inside the emulator's heap by matching it against a save state.
+  async locate() {
+    if (this.state === 'on' || !emu.loaded) return this.on;
+    if (emu.code !== 'BPEE') { this.state = 'unsupported'; return false; }
+    this.state = 'searching';
+    if (this.text(A.species + 11, 11) !== 'BULBASAUR' || this.text(A.moves + 13, 13) !== 'POUND') { this.state = 'modified'; return false; }
+    const M = emu.M, path = emu.statePath(9);
+    emu.hold('locate');
+    let snap = null;
+    try { if (M.saveStateSlot(9, 0)) { snap = M.FS.readFile(path); M.FS.unlink(path); } } catch (e) { console.warn(e); }
+    let pair = null;
+    if (snap?.length >= 0x61000) {
+      const heap = new Uint32Array(M.HEAPU8.buffer);
+      const find = (off, len) => {
+        const want = new Uint32Array(snap.slice(off, off + len).buffer), hits = [];
+        if (want.reduce((n, v) => n + (v ? 1 : 0), 0) < 24) return hits;
+        for (let at = 0; at + want.length <= heap.length; at += 1024) {
+          let i = 0; while (i < want.length && heap[at + i] === want[i]) i++;
+          if (i === want.length) hits.push(at * 4);
+        }
+        return hits;
+      };
+      const iws = find(0x19000, 0x8000), ews = find(0x21000, 0x40000);
+      // A leftover save-state buffer keeps both regions exactly 0x8000 apart; the live ones are separate.
+      for (const e of ews) for (const i of iws) if (e - i !== 0x8000 && !pair) pair = [e, i];
+    }
+    emu.release('locate');
+    if (!pair) { this.state = 'none'; this.tries++; return false; }
+    const sum = () => { const h = new Uint32Array(M.HEAPU8.buffer, pair[1], 0x2000); let s = 0; for (const v of h) s = (s * 31 + v) >>> 0; return s; };
+    const before = sum();
+    if (!emu.holds.size) await emu.perFrame((f) => f >= 12);
+    if (!emu.holds.size && sum() === before) { this.state = 'none'; this.tries++; return false; }
+    [this.ew, this.iw] = pair; this.state = 'on';
+    return true;
+  },
+
+  callback() { return this.r32(A.gMain + 4) & ~1; },
+  inOverworld() { const c = this.callback(); return c === A.CB2_Overworld || c === A.CB2_OverworldBasic; },
+  inBattle() { return !!(this.r8(A.gMain + 0x439) & 2); },
+  taskActive(fn) { for (let i = 0; i < 16; i++) { const t = A.tasks + i * 0x28; if (this.r8(t + 4) === 1 && (this.r32(t) & ~1) === fn) return true; } return false; },
+  fieldIsFree() { return this.on && this.inOverworld() && !this.r8(A.lock) && !this.inBattle(); },
+
+  playerObject() { return A.objects + 0x24 * (this.r8(A.avatar + 5) & 15); },
+  position() {
+    if (!this.on || !this.inOverworld()) return null;
+    const o = this.playerObject(), sb = this.r32(A.save1);
+    if ((sb >>> 24) !== 2) return null;
+    const group = this.r8(sb + 4), num = this.r8(sb + 5);
+    return { x: this.s16(o + 0x10) - 7, y: this.s16(o + 0x12) - 7, facing: DIR_NAME[this.r8(o + 0x18) & 15] ?? 'DOWN', group, num, key: `${group}.${num}`, elev: this.r8(o + 0x0b) & 15 };
+  },
+  standingStill() { return this.r8(A.avatar + 2) === 0 && this.r8(A.avatar + 3) !== 1; },
+
+  flag(n) { const sb = this.r32(A.save1); return (sb >>> 24) === 2 && !!(this.r8(sb + 0x1270 + (n >> 3)) & (1 << (n & 7))); },
+  badges() { let n = 0; for (let i = 0; i < 8; i++) if (this.flag(0x867 + i)) n++; return n; },
+  money() { return (this.r32(this.r32(A.save1) + 0x490) ^ this.r32(this.r32(A.save2) + 0xac)) >>> 0; },
+
+  speciesName(n) { return n > 0 && n < 412 ? this.text(A.species + 11 * n, 11) : '?'; },
+  moveName(n) { return n > 0 && n < 355 ? this.text(A.moves + 13 * n, 13) : ''; },
+  typeName(t) { return ({ PSYCHC: 'PSYCHIC', ELECTR: 'ELECTRIC', FIGHT: 'FIGHTING' })[this.text(A.types + 7 * t, 7)] ?? this.text(A.types + 7 * t, 7); },
+
+  party() {
+    const n = clamp(this.r8(A.partyCount), 0, 6), out = [];
+    for (let i = 0; i < n; i++) {
+      const p = A.party + 100 * i, pid = this.r32(p), key = pid ^ this.r32(p + 4);
+      const at = p + 0x20 + 12 * ORDER[pid % 24].indexOf('G');
+      const species = (this.r32(at) ^ key) & 0xffff;
+      out.push({ name: this.speciesName(species), level: this.r8(p + 0x54), hp: this.r16(p + 0x56), max: this.r16(p + 0x58) });
+    }
+    return out;
+  },
+
+  mapInfo(header) {
+    const sec = this.r8(header + 0x14), type = this.r8(header + 0x17);
+    const name = sec < 213 ? this.text(this.r32(A.sections + 8 * sec + 4), 24) : '';
+    return { name: name || 'unknown place', type, indoor: type === 8 };
+  },
+  mapHeaderOf(group, num) {
+    if (group > 33 || num > 120) return 0;
+    const list = this.r32(A.mapGroups + 4 * group);
+    return (list >>> 24) === 8 ? this.r32(list + 4 * num) : 0;
+  },
+
+  tile(x, y) {
+    const w = this.r32(A.backupMap), h = this.r32(A.backupMap + 4), map = this.r32(A.backupMap + 8);
+    const i = x + 7, j = y + 7;
+    if (i < 0 || j < 0 || i >= w || j >= h || (map >>> 24) !== 2) return null;
+    const v = this.r16(map + 2 * (j * w + i)), id = v & 0x3ff;
+    if (id === 0x3ff) return null;
+    const layout = this.r32(A.mapHeader), set = this.r32(layout + (id < 512 ? 0x10 : 0x14)), attrs = this.r32(set + 0x10);
+    return { solid: (v >> 10) & 3, elev: v >> 12, kind: this.r16(attrs + 2 * (id % 512)) & 0xff };
+  },
+  warps() {
+    const ev = this.r32(A.mapHeader + 4), n = Math.min(this.r8(ev + 1), 40), list = this.r32(ev + 8), out = [];
+    if ((list >>> 24) !== 8) return out;
+    for (let i = 0; i < n; i++) { const a = list + 8 * i; out.push({ x: this.s16(a), y: this.s16(a + 2), num: this.r8(a + 6), group: this.r8(a + 7) }); }
+    return out;
+  },
+  // Signs, clocks, bookshelves and the like. Hidden items stay hidden.
+  signs() {
+    const ev = this.r32(A.mapHeader + 4), n = Math.min(this.r8(ev + 3), 40), list = this.r32(ev + 16), out = [];
+    if ((list >>> 24) !== 8) return out;
+    for (let i = 0; i < n; i++) { const a = list + 12 * i; if (this.r8(a + 5) <= 4) out.push({ x: this.s16(a), y: this.s16(a + 2) }); }
+    return out;
+  },
+  people() {
+    const me = this.r8(A.avatar + 5), out = [];
+    for (let i = 0; i < 16; i++) {
+      const o = A.objects + 0x24 * i;
+      if (i === me || !(this.r8(o) & 1) || (this.r8(o + 1) & 0x20)) continue;
+      out.push({ x: this.s16(o + 0x10) - 7, y: this.s16(o + 0x12) - 7 });
+    }
+    return out;
+  },
+
+  // What one step in a direction runs into.
+  probe(x, y, elev, dir, people, warps) {
+    const [dx, dy] = DIRS[dir], nx = x + dx, ny = y + dy, t = this.tile(nx, ny);
+    if (people.some((p) => p.x === nx && p.y === ny)) return { what: 'person', nx, ny };
+    if (!t) return { what: 'wall', nx, ny };
+    if (!EXIT_MAT[t.kind] && warps.some((w) => w.x === nx && w.y === ny) && (dir === 'UP' || !t.solid)) return { what: 'door', nx, ny };
+    if (t.kind === LEDGE[dir]) return { what: 'ledge', nx, ny };
+    if (t.solid) return { what: 'wall', nx, ny };
+    if (elev && t.elev && t.elev !== 15 && t.elev !== elev) return { what: t.kind >= 0x10 && t.kind <= 0x15 ? 'water' : 'wall', nx, ny };
+    return { what: 'free', nx, ny, elev: t.elev && t.elev !== 15 ? t.elev : elev, grass: t.kind === 2 || t.kind === 3 };
+  },
+
+  effectiveness(type, foe) {
+    let m = 10;
+    for (let a = A.typeChart, i = 0; i < 130; i++, a += 3) {
+      const at = this.r8(a);
+      if (at === 0xff) break;
+      if (at === 0xfe) continue;
+      const def = this.r8(a + 1);
+      if (at === type && (def === foe[0] || (def === foe[1] && foe[0] !== foe[1]))) m = (m * this.r8(a + 2)) / 10;
+    }
+    return m / 10;
+  },
+  battler(i) {
+    const b = A.battleMons + 0x58 * i;
+    return { species: this.r16(b), name: this.speciesName(this.r16(b)), level: this.r8(b + 0x2a), hp: this.r16(b + 0x28), max: this.r16(b + 0x2c),
+      types: [this.r8(b + 0x21), this.r8(b + 0x22)], moves: [0, 1, 2, 3].map((k) => ({ id: this.r16(b + 0x0c + 2 * k), pp: this.r8(b + 0x24 + k) })) };
+  },
+};
+
+const relative = (dx, dy) => [dx && `${Math.abs(dx)} ${dx < 0 ? 'left' : 'right'}`, dy && `${Math.abs(dy)} ${dy < 0 ? 'up' : 'down'}`].filter(Boolean).join(', ') || 'right here';
+
+// The current story step, from the game's own progress flags.
+function storyGoal() {
+  const g = gameData;
+  if (!g.party().length) return g.flag(0x51)
+    ? 'Visit the neighbor\'s house in LITTLEROOT TOWN and go upstairs, then walk north to ROUTE 101 and help Prof. BIRCH: take a Pokémon from his bag and win the battle.'
+    : 'Leave the truck, go into your house, go upstairs and set the clock on the wall.';
+  if (!g.flag(0x861)) return 'Go north over ROUTE 101 and OLDALE TOWN to ROUTE 103 and battle your rival. Then return to Prof. BIRCH\'s lab in LITTLEROOT TOWN for the POKéDEX.';
+  switch (g.badges()) {
+    case 0: return 'Go west from OLDALE TOWN over ROUTE 102 to PETALBURG CITY and talk to NORMAN in the gym. Then go over ROUTE 104 and PETALBURG WOODS to RUSTBORO CITY and beat ROXANNE (Rock type; use Water or Grass moves).';
+    case 1:
+      if (!g.flag(0x8f)) return 'Follow the thief east of RUSTBORO CITY over ROUTE 116 into RUSTURF TUNNEL and win back the DEVON GOODS.';
+      if (!g.flag(0x90)) return 'Bring the DEVON GOODS back to RUSTBORO CITY and visit the president of DEVON CORP.';
+      return 'Take MR. BRINEY\'s boat from ROUTE 104 to DEWFORD TOWN. Give STEVEN his letter in GRANITE CAVE and beat BRAWLY (Fighting type; use Flying or Psychic moves).';
+    case 2: return g.flag(0x95)
+      ? 'Go north from SLATEPORT CITY over ROUTE 110 to MAUVILLE CITY and beat WATTSON (Electric type; use Ground moves).'
+      : 'Sail to SLATEPORT CITY and deliver the DEVON GOODS to CAPT. STERN in the museum.';
+    case 3: return 'Go north over ROUTE 111 and FIERY PATH to FALLARBOR TOWN and METEOR FALLS, then to MT. CHIMNEY and LAVARIDGE TOWN. Beat FLANNERY (Fire type; use Water or Ground moves).';
+    case 4: return 'Return to PETALBURG CITY and beat NORMAN (Normal type; use Fighting moves).';
+    case 5: return 'Get SURF in PETALBURG CITY, go east of MAUVILLE CITY over ROUTE 118 and 119, clear the WEATHER INSTITUTE and beat WINONA in FORTREE CITY (Flying type; use Electric, Ice or Rock moves).';
+    case 6: return 'Go over ROUTE 120 and 121 to LILYCOVE CITY and MT. PYRE, stop the two teams, then surf to MOSSDEEP CITY and beat TATE and LIZA (Psychic type; use Dark, Ghost or Water moves).';
+    case 7: return 'Dive to SEAFLOOR CAVERN, wake RAYQUAZA at SKY PILLAR, then beat JUAN in SOOTOPOLIS CITY (Water type; use Electric or Grass moves).';
+    default: return g.flag(0x864) ? 'You are the champion. Explore freely.' : 'Go through VICTORY ROAD to EVER GRANDE CITY and beat the ELITE FOUR and the champion.';
+  }
+}
+
+// Turns game memory into a few plain sentences for the model.
+function readFacts() {
+  const g = gameData;
+  if (!g.on) return { on: false, mode: 'picture', lines: ['No game data for this game. Use the picture.'], sig: '' };
+  const lines = [], f = { on: true, mode: 'other', lines, sig: '', free: [], place: '', pos: null };
+  const party = g.party();
+  const partyLine = party.length ? 'Your team: ' + party.map((m) => `${m.name} Lv${m.level} HP ${m.hp}/${m.max}`).join('; ') + '.' : 'You have no Pokémon yet.';
+  const cb = g.callback();
+
+  if (g.inBattle()) {
+    f.mode = 'battle';
+    const me = g.battler(0), foe = g.battler(1), trainer = g.r32(A.battleFlags) & 8, ctl = g.r32(A.control) & ~1;
+    if (cb === A.CB2_Party) { lines.push('Battle: choose a Pokémon. UP or DOWN moves, A selects.', partyLine); f.sig = 'bparty'; return f; }
+    if (cb === A.CB2_Bag) { lines.push('Battle: the bag is open. Press B to go back.'); f.sig = 'bbag'; return f; }
+    if (me.species && foe.species && foe.max) {
+      const types = [...new Set(foe.types)].map((t) => g.typeName(t)).join('/');
+      lines.push(`BATTLE against a ${trainer ? 'trainer' : 'wild Pokémon'}. Enemy: ${foe.name} Lv${foe.level}, ${types} type, HP ${Math.ceil((foe.hp / foe.max) * 100)}%.`);
+      lines.push(`Yours: ${me.name} Lv${me.level}, HP ${me.hp}/${me.max}.`);
+    } else lines.push('BATTLE is starting.');
+    const path = (from, to) => [(to & 1) !== (from & 1) && ((to & 1) ? 'RIGHT' : 'LEFT'), (to >> 1) !== (from >> 1) && ((to >> 1) ? 'DOWN' : 'UP')].filter(Boolean).join(', then ');
+    if (ctl === A.chooseAction) {
+      const cur = g.r8(A.actionCur) & 3, names = ['FIGHT', 'BAG', 'POKéMON', 'RUN'];
+      lines.push(`Menu: the cursor is on ${names[cur]}. ` + names.map((n, i) => i === cur ? `${n}: press A` : `${n}: press ${path(cur, i)}`).join('. ') + '.');
+      f.menu = 'action'; f.sig = `ba${cur}`;
+    } else if (ctl === A.chooseMove) {
+      const cur = g.r8(A.moveCur) & 3;
+      const list = me.moves.map((m, i) => ({ ...m, i })).filter((m) => m.id).map((m) => {
+        const d = A.moveData + 12 * m.id, power = g.r8(d + 1), type = g.r8(d + 2), e = g.effectiveness(type, foe.types);
+        const eff = !power ? 'no damage' : e === 0 ? 'no effect' : e > 1 ? 'SUPER EFFECTIVE' : e < 1 ? 'weak here' : 'normal';
+        return `${g.moveName(m.id)} (${g.typeName(type)}, power ${power}, ${eff}, PP ${m.pp}): press ${m.i === cur ? 'A' : path(cur, m.i)}`;
+      });
+      lines.push(`Choose a move. The cursor is on ${g.moveName(me.moves[cur].id)}. ${list.join('. ')}.`);
+      f.menu = 'move'; f.sig = `bm${cur}`;
+    } else if (ctl === A.chooseTarget) { lines.push('Choose a target, then press A.'); f.menu = 'target'; f.sig = 'bt'; }
+    else {
+      const t = g.text(A.battleText, 300);
+      if (/\s/.test(t)) lines.push(`Text: "${t.slice(0, 160)}"`);   // single words are just name labels
+      if (ctl === A.battleYesNo) lines.push('YES or NO question. UP and DOWN move, A selects.');
+      else lines.push('Press A to continue.');
+      f.sig = `btext${t}`;
+    }
+    f.sig += `|${me.hp}|${foe.hp}|${foe.species}`;
+    return f;
+  }
+
+  if (g.inOverworld()) {
+    const p = g.position(), here = g.mapInfo(A.mapHeader);
+    f.pos = p; f.place = /TRUCK/.test(here.name) ? 'the moving truck' : here.indoor ? `a building in ${here.name}` : here.name;
+    const locked = g.r8(A.lock);
+    if (locked && g.taskActive(A.startTask)) {
+      const cur = g.r8(A.startCur), n = Math.min(g.r8(A.startCount), 9);
+      const items = Array.from({ length: n }, (_, i) => START_ACTIONS[g.r8(A.startActs + i)] ?? '?');
+      f.mode = 'menu'; lines.push(`The START menu is open: ${items.join(', ')}. The cursor is on ${items[cur] ?? '?'}. UP and DOWN move, A selects, B closes the menu.`);
+      f.sig = `start${cur}`; return f;
+    }
+    if (g.taskActive(A.yesNoTask) || g.taskActive(A.multiTask)) {
+      const cur = g.r8(A.menu + 2), max = g.r8(A.menu + 4), yn = g.taskActive(A.yesNoTask), t = g.text(A.text);
+      f.mode = 'menu';
+      lines.push(`Text: "${t.slice(-200)}"`, yn ? `Answer YES or NO. The cursor is on ${cur ? 'NO' : 'YES'}. UP and DOWN move, A selects.` : `Choose from a list. The cursor is on entry ${cur + 1} of ${max + 1}. UP and DOWN move, A selects.`);
+      f.sig = `choice${cur}${t}`; return f;
+    }
+    if (locked) {
+      const box = g.r8(A.msgBox), t = box ? g.text(A.text) : '';
+      f.mode = 'text';
+      lines.push(t ? `Someone is talking: "${t.slice(0, 260)}" Press A to continue.` : 'A scene is playing. Press A if text is waiting.');
+      f.sig = `text${box}${t}`; return f;
+    }
+    if (p) {
+      f.mode = 'walk';
+      const people = g.people(), warps = g.warps(), signs = g.signs(), facing = p.facing;
+      lines.push(`Place: ${f.place}. You stand at x ${p.x}, y ${p.y} and face ${facing}.`);
+      const mat = EXIT_MAT[g.tile(p.x, p.y)?.kind];
+      if (mat) lines.push(`You stand on an exit. Press ${mat} to leave.`);
+      for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) {
+        let x = p.x, y = p.y, e = p.elev, n = 0, hit, grass = false;
+        for (; n < 9; n++) { hit = g.probe(x, y, e, d, people, warps); if (hit.what !== 'free') break; if (!n) grass = hit.grass; x = hit.nx; y = hit.ny; e = hit.elev; }
+        const end = { person: 'a person or object', door: 'a door or exit', ledge: 'a ledge you can jump down', water: 'water', wall: 'a wall', free: 'open ground' }[hit.what];
+        const seen = n ? atlas.count(p.key, p.x + DIRS[d][0], p.y + DIRS[d][1]) : 0;
+        const can = n > 0 || hit.what === 'door' || hit.what === 'ledge' || mat === d;
+        if (can) f.free.push(d);
+        lines.push(n ? `${d}: ${n} free step${n > 1 ? 's' : ''}, then ${end}${grass ? ', tall grass' : ''}. ${seen ? `Walked here ${seen} times.` : 'New ground.'}`
+          : hit.what === 'door' || hit.what === 'ledge' ? `${d}: ${end} right there.` : mat === d ? `${d}: the way out.` : `${d}: blocked by ${end}.`);
+        if (!n && facing === d && hit.what === 'person') lines.push('You face a person or object. Press A to talk to it or check it.');
+        else if (!n && facing === d && signs.some((q) => q.x === hit.nx && q.y === hit.ny)) lines.push('You face something to read or check. Press A.');
+      }
+      const near = (list, max, reach) => list.map((q) => ({ ...q, dx: q.x - p.x, dy: q.y - p.y })).map((q) => ({ ...q, far: Math.abs(q.dx) + Math.abs(q.dy) })).filter((q) => q.far && q.far <= reach).sort((a, b) => a.far - b.far).slice(0, max);
+      const doors = near(warps, 4, 30).map((w) => {
+        const h = g.mapHeaderOf(w.group, w.num), to = h ? g.mapInfo(h) : null;
+        const been = atlas.maps[`${w.group}.${w.num}`] ? 'visited before' : 'not visited yet';
+        const name = !to ? '' : to.indoor ? ` (${here.indoor ? 'another room' : 'a building'}, ${been})` : ` (to ${to.name})`;
+        const mat = EXIT_MAT[g.tile(w.x, w.y)?.kind];
+        return relative(w.dx, w.dy) + name + (mat ? `, step on it and press ${mat}` : '');
+      });
+      if (doors.length) lines.push(`Doors and exits: ${doors.join('; ')}.`);
+      const folk = near(people, 3, 10).map((q) => relative(q.dx, q.dy));
+      if (folk.length) lines.push(`People or objects: ${folk.join('; ')}.`);
+      const read = near(signs, 3, 8).map((q) => relative(q.dx, q.dy));
+      if (read.length) lines.push(`Signs or things to check: ${read.join('; ')}.`);
+      const con = g.r32(A.mapHeader + 12);
+      if ((con >>> 24) === 8) {
+        const n = Math.min(g.r32(con), 6), list = g.r32(con + 4), out = [];
+        for (let i = 0; i < n; i++) {
+          const c = list + 12 * i, dir = DIR_NAME[g.r8(c)], h = g.mapHeaderOf(g.r8(c + 8), g.r8(c + 9));
+          if (dir && h) out.push(`${dir} leads to ${g.mapInfo(h).name}`);
+        }
+        if (out.length) lines.push(`Edges of this map: ${out.join('; ')}.`);
+      }
+      lines.push(partyLine);
+      f.sig = `walk${p.key},${p.x},${p.y},${facing}`;
+      return f;
+    }
+  }
+
+  const screens = {
+    [A.CB2_Naming]: 'Name entry screen. Press START to jump to OK, then A to accept.',
+    [A.CB2_Clock]: 'Wall clock. Press A to keep the time. When asked YES or NO, press UP to reach YES, then A.',
+    [A.CB2_Starter]: 'Choose your first Pokémon. LEFT and RIGHT move, A selects, then answer YES.',
+    [A.CB2_Bag]: 'The bag is open. Press B to close it.',
+    [A.CB2_Party]: 'The team screen is open. Press B to close it. ' + partyLine,
+    [A.CB2_MainMenu]: 'Main menu or introduction. Press A.',
+    [A.CB2_Evolution]: 'Your Pokémon is evolving. Wait, or press A.',
+    [A.CB2_Intro]: 'Opening movie. Press A.',
+  };
+  lines.push(screens[cb] ?? 'Title, menu or scene change. Look at the picture. START or A usually continues, B goes back.');
+  f.sig = `cb${cb}`;
+  return f;
+}
+
+/* ------------------------------------------------------------------ *
+ * 5. What the AI has learned: notes, lessons, history, explored tiles
+ * ------------------------------------------------------------------ */
+const atlas = {
+  maps: store.json('poke_ai_visits', {}), dirty: false,
+  visit(p) {
+    const m = this.maps[p.key] ??= {}, k = `${p.x},${p.y}`;
+    m[k] = Math.min((m[k] || 0) + 1, 99); this.dirty = true;
+  },
+  count(key, x, y) { return this.maps[key]?.[`${x},${y}`] || 0; },
+  save() {
+    if (!this.dirty) return;
+    const keys = Object.keys(this.maps);
+    while (keys.length > 160) delete this.maps[keys.shift()];
+    this.dirty = !store.setJson('poke_ai_visits', this.maps);
+  },
+};
+
+const memory = {
+  get notes() { return store.get('poke_ai_notes'); },
+  set notes(v) { store.set('poke_ai_notes', v); if (document.activeElement !== $('notes')) $('notes').value = v; },
+  get lessons() { return store.get('poke_ai_lessons').split('\n').map((s) => s.trim()).filter(Boolean); },
+  set lessons(list) { store.set('poke_ai_lessons', list.join('\n')); if (document.activeElement !== $('lessons')) $('lessons').value = list.join('\n'); },
+  journal: store.json('poke_ai_journal', []),
+  log(text) {
+    this.journal.push({ t: Date.now(), text });
+    if (this.journal.length > 300) this.journal.splice(0, this.journal.length - 300);
+    store.setJson('poke_ai_journal', this.journal); renderJournal();
+  },
+  words: (s) => new Set(s.toLowerCase().match(/[a-zà-ÿé]{3,}/g) ?? []),
+  similar(a, b) {
+    const x = this.words(a), y = this.words(b); if (!x.size || !y.size) return a.trim().toLowerCase() === b.trim().toLowerCase();
+    let same = 0; for (const w of x) if (y.has(w)) same++;
+    return same / Math.min(x.size, y.size) >= 0.7;
+  },
+  // Adds a lesson unless it is empty, a copied placeholder, or already known.
+  addLesson(raw) {
+    const s = String(raw ?? '').replace(/\s+/g, ' ').replace(/^[-*•\s"']+|["'\s]+$/g, '').trim();
+    if (s.length < 15 || s.length > 160 || this.words(s).size < 3 || /^(none|no new|n\/a|one general|general tip|short tip)/i.test(s)) return '';
+    const list = this.lessons;
+    if (list.some((l) => this.similar(l, s))) return '';
+    list.push(s); while (list.length > 60) list.splice(10, 1);  // the oldest ten stay on top
+    this.lessons = list;
+    return s;
+  },
+  // The lessons that fit into the prompt: the first few (often your own) and the newest.
+  lessonsForPrompt(limit) {
+    const list = this.lessons, pick = []; let used = 0;
+    const order = [...list.slice(0, 4), ...list.slice(4).reverse()];
+    for (const l of order) { if (used + l.length > limit) continue; pick.push(l); used += l.length; }
+    return pick;
+  },
+};
+const limitWords = (s, n) => { const w = String(s ?? '').replace(/\s+/g, ' ').trim().split(' '); return w.length > n ? w.slice(0, n).join(' ') + '…' : w.join(' '); };
+
+/* ------------------------------------------------------------------ *
+ * 6. Local AI engine (Transformers.js), running in its own thread
+ * ------------------------------------------------------------------ */
+// This function is turned into text and started inside a worker, so it must not use anything from outside.
+async function engineMain(port, libUrl) {
+  let lib = null, processor = null, model = null, small = false, stop = false, busy = Promise.resolve();
+  const post = (m) => port.postMessage(m);
+
+  async function adapterInfo() {
+    try {
+      const a = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+      return a ? { gpu: true, f16: a.features.has('shader-f16') } : { gpu: false, f16: false };
+    } catch { return { gpu: false, f16: false }; }
+  }
+
+  async function load({ id, dtype, device, saved }) {
+    lib ??= await import(libUrl);
+    const { AutoProcessor, AutoModelForImageTextToText, env } = lib;
+    env.allowLocalModels = false;
+    if (device === 'webgpu') env.backends.onnx.wasm.numThreads = 1;   // the graphics chip does the work; this saves memory on phones
+    if (model) { try { await model.dispose(); } catch { /* already gone */ } model = processor = null; }
+    small = /smolvlm/i.test(id);
+    let last = 0;
+    const progress_callback = (p) => {
+      if (p.status !== 'progress_total') return;
+      const now = Date.now();
+      if (now - last < 120 && p.loaded < p.total) return;
+      last = now; post({ type: 'progress', loaded: p.loaded, total: p.total });
+    };
+    // Saved files are always used first. Offline, a file that was never saved counts as "not there",
+    // so optional files a model doesn't have can't stop it from loading.
+    env.fetch = async (url, options) => {
+      try { return await fetch(url, options); }
+      catch (e) { if (saved) return new Response(null, { status: 404 }); throw e; }
+    };
+    processor = await AutoProcessor.from_pretrained(id);
+    model = await AutoModelForImageTextToText.from_pretrained(id, { dtype, device, progress_callback });
+    post({ type: 'loaded' });
+  }
+
+  async function generate({ id, system, user, image, prefill, maxTokens, temperature }) {
+    const { RawImage, StoppingCriteria } = lib;
+    stop = false;
+    const started = performance.now();
+    const content = image ? [{ type: 'image' }, { type: 'text', text: user }] : [{ type: 'text', text: user }];
+    const messages = [{ role: 'system', content: [{ type: 'text', text: system }] }, { role: 'user', content }];
+    const prompt = processor.apply_chat_template(messages, { add_generation_prompt: true, enable_thinking: false }) + prefill;
+    const picture = image ? await RawImage.read(image) : null;
+    if (picture) picture.rgb();
+    const inputs = small ? await processor(prompt, picture ? [[picture]] : null, { do_image_splitting: false }) : await processor(prompt, picture);
+    const promptLength = inputs.input_ids.dims.at(-1);
+    const tokenizer = processor.tokenizer;
+    let text = '', count = 0;
+    // Stops as soon as the JSON object is closed, which saves a lot of time on phones.
+    class JsonDone extends StoppingCriteria {
+      _call(ids) {
+        const fresh = ids[0].slice(promptLength);
+        count = fresh.length;
+        text = tokenizer.decode(fresh, { skip_special_tokens: true });
+        post({ type: 'token', id, text: prefill + text, count });
+        return ids.map(() => stop || /\}\s*(```)?\s*$/.test(text));
+      }
+    }
+    await model.generate({
+      ...inputs, max_new_tokens: maxTokens, do_sample: temperature > 0, temperature: temperature || 1, top_k: 20,
+      repetition_penalty: 1.05, stopping_criteria: new JsonDone(),
+    });
+    post({ type: 'done', id, text: prefill + text, tokens: count, promptTokens: promptLength, ms: performance.now() - started, stopped: stop });
+  }
+
+  port.onmessage = ({ data }) => {
+    if (data.type === 'stop') { stop = true; return; }
+    busy = busy.then(async () => {
+      try {
+        if (data.type === 'hello') post({ type: 'hello', ...(await adapterInfo()) });
+        else if (data.type === 'load') await load(data);
+        else if (data.type === 'generate') await generate(data);
+      } catch (e) { post({ type: 'error', id: data.id, stage: data.type, message: String(e?.message ?? e) }); }
+    });
+  };
+}
+
+const engine = {
+  port: null, worker: null, ready: false, device: '', key: '', seq: 0, waiting: new Map(), onProgress: null,
+
+  async open() {
+    if (this.port) return this.info;
+    const lib = blobUrl(await cachedAsset(TRANSFORMERS_URL, (a, b) => setLoad(0, `Getting the AI library, ${mb(a)}${b ? ` of ${mb(b)}` : ''}`)), 'text/javascript');
+    const attach = (port) => { this.port = port; port.onmessage = (e) => this.receive(e.data); };
+    const hello = () => this.ask('hello', { type: 'hello' }, 20000);
+    this.worker = new Worker(blobUrl(`(${engineMain.toString()})(self, ${JSON.stringify(lib)});`, 'text/javascript'), { type: 'module' });
+    this.worker.onerror = (e) => this.receive({ type: 'error', stage: 'worker', message: e.message || 'The AI thread stopped.' });
+    attach(this.worker);
+    this.info = await hello();
+    if (!this.info.gpu && navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null)) {
+      // Some browsers only offer the graphics chip to the page itself, so run the engine there.
+      this.worker.terminate(); this.worker = null;
+      const ch = new MessageChannel();
+      engineMain(ch.port1, lib);
+      attach(ch.port2);
+      this.info = await hello();
+    }
+    return this.info;
+  },
+  close() { this.worker?.terminate(); this.worker = null; this.port = null; this.ready = false; for (const w of this.waiting.values()) w.reject(new Error('The AI engine was closed.')); this.waiting.clear(); },
+
+  ask(key, msg, timeout = 0) {
+    return new Promise((resolve, reject) => {
+      const t = timeout && setTimeout(() => { this.waiting.delete(key); reject(new Error('The AI engine did not answer.')); }, timeout);
+      this.waiting.set(key, { resolve: (v) => { clearTimeout(t); resolve(v); }, reject: (e) => { clearTimeout(t); reject(e); }, onToken: msg.onToken });
+      const { onToken, ...plain } = msg;
+      this.port.postMessage(plain);
+    });
+  },
+  receive(m) {
+    const settle = (key, how, v) => { const w = this.waiting.get(key); if (w) { this.waiting.delete(key); w[how](v); } };
+    if (m.type === 'hello') settle('hello', 'resolve', m);
+    else if (m.type === 'progress') this.onProgress?.(m);
+    else if (m.type === 'loaded') settle('load', 'resolve', m);
+    else if (m.type === 'token') this.waiting.get(m.id)?.onToken?.(m);
+    else if (m.type === 'done') settle(m.id, 'resolve', m);
+    else if (m.type === 'error') {
+      const err = new Error(m.message);
+      if (m.stage === 'worker') { for (const w of this.waiting.values()) w.reject(err); this.waiting.clear(); }
+      else settle(m.stage === 'generate' ? m.id : m.stage, 'reject', err);
+    }
+  },
+
+  async load(key) {
+    const m = MODELS[key], info = await this.open();
+    this.ready = false;
+    this.device = info.gpu ? 'webgpu' : 'wasm';
+    const needsF16 = Object.values(m.dtype).some((d) => /f16|fp16/.test(d));
+    const dtype = !info.gpu || (needsF16 && !info.f16) ? Q4_ONLY : m.dtype;
+    const cached = store.json('poke_ai_models', {}), tag = `${m.id}|${Object.values(dtype)}`;
+    await this.ask('load', { type: 'load', id: m.id, dtype, device: this.device, saved: !!cached[tag] });
+    cached[tag] = true; store.setJson('poke_ai_models', cached);
+    this.key = key; this.ready = true;
+  },
+  generate(opts) { const id = ++this.seq; return this.ask(id, { type: 'generate', id, ...opts }); },
+  stop() { this.port?.postMessage({ type: 'stop' }); },
+};
+
+/* ------------------------------------------------------------------ *
+ * 7. The agent: observe, remember, decide, act, wait
+ * ------------------------------------------------------------------ */
+const agent = {
+  on: false, turn: store.json('poke_ai_turns', 0), stuck: 0, lastGrey: null, lastFacts: null, lastButton: '', history: [], trail: [], errors: 0, stale: false,
+  sinceNotes: 99, eventNote: false, battle: null, badges: -1, place: '', partySize: -1, avg: 0, wake: null,
+};
+
+const PREFILL = '{"thought": "';
+
+function buildPrompt(facts, wantNotes, extra) {
+  const dev = DEVICES[settings.device];
+  const system = `You play Pokémon Emerald. Each turn you see the screen and get facts read from the game. The facts are always right.
+Choose ONE button.
+- Walk with UP, DOWN, LEFT, RIGHT. Walk into doors to enter. Prefer new ground over ground you already walked.
+- A talks, confirms and continues text. B cancels and closes menus. START opens the menu.
+- In battle choose FIGHT, then the most effective move.
+Answer with JSON only:
+{"thought": "brief reasoning", "button": "UP|DOWN|LEFT|RIGHT|A|B|START"${facts.mode === 'walk' ? `, "repeat": steps to walk, 1 to ${settings.maxSteps}` : ''}${wantNotes ? ', "notes": "updated summary of where you are, what you did and what comes next, under 80 words", "lesson": "one new general lesson that helps in every run, or empty"' : ''}}`;
+  const parts = [`GOAL: ${store.get('poke_ai_goal').trim() || (facts.on ? storyGoal() : 'Make progress in the game.')}`];
+  if (memory.notes.trim()) parts.push(`YOUR NOTES: ${limitWords(memory.notes, 110)}`);
+  const lessons = memory.lessonsForPrompt(dev.lessonChars);
+  if (lessons.length) parts.push('LESSONS:\n' + lessons.map((l) => `- ${l}`).join('\n'));
+  parts.push('FACTS:\n' + facts.lines.join('\n'));
+  if (agent.history.length) parts.push('LAST MOVES: ' + agent.history.slice(-dev.history).join('; '));
+  if (agent.stuck >= 3) parts.push(`STUCK WARNING: nothing changed for ${agent.stuck} turns. ${agent.lastButton} does not help. Choose a different button${facts.free?.length ? `, for example ${facts.free.filter((d) => d !== agent.lastButton).join(' or ') || 'A'}` : ''}.`);
+  else if (facts.mode === 'walk' && agent.trail.length >= 12 && new Set(agent.trail.slice(-12)).size <= 4) parts.push('WARNING: you keep walking around the same spot. Pick a direction with new ground and walk further.');
+  if (extra) parts.push(extra);
+  return { system, user: parts.join('\n') };
+}
+
+// Small models often wrap JSON in backticks, copy the template or stop half-way. This reads all of that.
+function parseDecision(raw) {
+  const text = String(raw).replace(/```(?:json)?/gi, '').replace(/[\u201c\u201d]/g, '"').trim();
+  const start = text.indexOf('{'), end = text.lastIndexOf('}');
+  let o = null;
+  if (start >= 0) {
+    const body = end > start ? text.slice(start, end + 1) : text.slice(start);
+    const tries = [body, body.replace(/,\s*}/g, '}'), body.replace(/[\r\n]+/g, ' ').replace(/,\s*}/g, '}'), body + '"}', body + '}'];
+    for (const t of tries) { try { o = JSON.parse(t); break; } catch { /* try the next repair */ } }
+  }
+  const field = (name) => {
+    const m = text.match(new RegExp(`["']?${name}["']?\\s*[:=]\\s*"((?:[^"\\\\]|\\\\.)*)"?`, 'i')) ?? text.match(new RegExp(`["']?${name}["']?\\s*[:=]\\s*'([^']*)'`, 'i'));
+    return m ? m[1].replace(/\\n/g, ' ').replace(/\\"/g, '"') : undefined;
+  };
+  if (!o || typeof o !== 'object') o = { thought: field('thought'), button: field('button') ?? text.match(/["']?button["']?\s*[:=]\s*(\w+)/i)?.[1], repeat: text.match(/["']?repeat["']?\s*[:=]\s*"?(\d+)/i)?.[1], notes: field('notes'), lesson: field('lesson') };
+  const named = String(o.button ?? '').toUpperCase().trim();
+  let button = named.includes('|') ? '' : BUTTONS.find((b) => new RegExp(`(^|[^A-Z])${b}([^A-Z]|$)`).test(named)) ?? '';
+  if (!button) button = (text.match(/\b(?:press(?:ing)?|choose|go|walk|move)\s+(?:the\s+)?(UP|DOWN|LEFT|RIGHT|A|B|START)\b/i)?.[1] ?? '').toUpperCase();
+  const str = (v) => (typeof v === 'string' ? v.trim() : '');
+  return { ok: !!button, button, thought: str(o.thought), repeat: clamp(parseInt(o.repeat, 10) || 1, 1, 8), notes: str(o.notes), lesson: str(o.lesson) };
+}
+
+async function decide(shot, facts, wantNotes) {
+  const dev = DEVICES[settings.device];
+  let ms = 0, tokens = 0, prompt = null;
+  const askModel = async (extra, temperature) => {
+    prompt = buildPrompt(facts, wantNotes, extra);
+    const r = await engine.generate({ ...prompt, image: shot.dataUrl, prefill: PREFILL, maxTokens: wantNotes ? dev.maxTokens : Math.min(120, dev.maxTokens), temperature,
+      onToken: (t) => { if (agent.on) showLive(t.text); } });
+    ms += r.ms; tokens += r.tokens;
+    return parseDecision(r.text);
+  };
+  let d = await askModel('', agent.stuck >= 3 ? 0.8 : 0.4), by = 'ai';
+  if (agent.on && !d.ok) d = await askModel('Your last answer was not valid JSON. Answer with the JSON object only.', 0.7);
+  const failing = agent.stuck >= 3 && d.button === agent.lastButton;
+  if (agent.on && failing) {
+    const second = await askModel(`Do not choose ${agent.lastButton}. It did nothing ${agent.stuck} times.`, 1);
+    if (second.ok) d = second;
+  }
+  if (agent.on && (!d.ok || (agent.stuck >= 3 && d.button === agent.lastButton))) {
+    // Last resort, marked in the log so you can tell it apart from the AI's own choices.
+    const pool = (facts.mode === 'walk' && facts.free.length ? facts.free : ['A', 'B', 'DOWN', 'UP', 'START']).filter((b) => b !== agent.lastButton);
+    by = d.ok ? 'unstick' : 'unreadable';
+    d = { ...d, ok: true, button: facts.mode === 'text' || facts.mode === 'battle' ? (agent.lastButton === 'A' && agent.stuck >= 3 ? 'B' : 'A') : pool[Math.floor(Math.random() * pool.length)] ?? 'A', repeat: 1 };
+  }
+  return { ...d, by, ms, tokens, prompt };
+}
+
+const greyChange = (a, b) => { if (!a || !b) return 1; let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 12) n++; return n / a.length; };
+
+// Waits for the press to take effect: until the character can act again, or the longest wait is over.
+async function settle() {
+  const until = performance.now() + settings.wait; let calm = 0, last = emu.frame, sig = '';
+  while (performance.now() < until && agent.on) {
+    await sleep(25);
+    const passed = emu.frame - last; last = emu.frame;
+    if (!gameData.on) continue;
+    const ctl = gameData.r32(A.control) & ~1;
+    const menu = gameData.inBattle() && (ctl === A.chooseAction || ctl === A.chooseMove);
+    const now = menu ? `m${ctl}` : gameData.fieldIsFree() && gameData.standingStill() ? 'free' : '';
+    calm = now && now === sig ? calm + passed : 0; sig = now;
+    if (calm >= 14) return;
+  }
+}
+
+// Writes notable events into the run history and asks for fresh notes after them.
+function trackEvents(facts) {
+  const g = gameData; if (!g.on) return;
+  if (facts.mode === 'battle' && !agent.battle) agent.battle = { foe: '' };
+  if (facts.mode === 'battle') { const b = g.battler(1); if (b.species && b.max) agent.battle.foe = `${b.name} Lv${b.level}`; }
+  else if (agent.battle && facts.mode !== 'other') {
+    const how = { 1: 'Won against', 2: 'Lost against', 4: 'Ran from', 7: 'Caught' }[g.r8(A.outcome) & 0x7f];
+    if (how && agent.battle.foe) memory.log(`${how} ${agent.battle.foe}${facts.place ? ` in ${facts.place}` : ''}`);
+    if (how === 'Lost against') agent.eventNote = true;
+    agent.battle = null;
+  }
+  if (facts.mode !== 'walk') return;
+  const badges = g.badges(), size = g.party().length;
+  if (facts.place && facts.place !== agent.place) {
+    const known = memory.journal.some((j) => j.text === `Reached ${facts.place}`);
+    if (!known) { memory.log(`Reached ${facts.place}`); agent.eventNote = true; checkpoint(facts.place); }
+    agent.place = facts.place;
+  }
+  if (agent.badges >= 0 && badges > agent.badges) { memory.log(`Earned badge ${badges}`); agent.eventNote = true; checkpoint(`Badge ${badges}`); }
+  if (agent.partySize >= 0 && size > agent.partySize) memory.log(`${g.party().at(-1).name} joined the team`);
+  agent.badges = badges; agent.partySize = size;
+}
+
+async function agentLoop() {
+  while (agent.on) {
+    // Observe
+    await gameData.locate();
+    if (settings.freeze) emu.hold('thinking');
+    setLed('think');
+    const shot = emu.capture(), facts = readFacts();
+    $('facts').textContent = facts.lines.join('\n');
+    trackEvents(facts);
+    const screenMoved = greyChange(shot.grey, agent.lastGrey) > 0.02;
+    const changed = !agent.lastFacts || (facts.on && facts.mode === 'walk' && agent.lastFacts.mode === 'walk' ? facts.sig !== agent.lastFacts.sig : screenMoved || facts.sig !== agent.lastFacts.sig);
+    agent.stuck = changed ? 0 : agent.stuck + 1;
+    agent.lastGrey = shot.grey; agent.lastFacts = facts;
+    if (facts.pos) { atlas.visit(facts.pos); if (facts.mode === 'walk') agent.trail = [...agent.trail.slice(-15), `${facts.pos.key},${facts.pos.x},${facts.pos.y}`]; }
+
+    // Remember and decide
+    const wantNotes = ++agent.sinceNotes >= settings.notesEvery || agent.eventNote;
+    let d;
+    try {
+      d = await decide(shot, facts, wantNotes);
+      agent.errors = 0;
+    } catch (e) {
+      console.error(e);
+      if (!agent.on) break;
+      if (++agent.errors >= 3) { stopAgent(); engine.ready = false; refreshAI(); banner(`The AI stopped after three errors in a row: ${e.message}. Load the model again, or pick a smaller one.`, true); break; }
+      addLog({ note: 'Error', thought: `The model failed on this turn and will try again. ${e.message}`, warn: true });
+      await sleep(800); continue;
+    }
+    if (!agent.on) break;
+    if (agent.stale) { agent.stale = false; agent.lastFacts = null; showLive('', 'You pressed a button, so the AI is looking again.'); continue; }
+
+    // Save notes
+    agent.turn++; store.setJson('poke_ai_turns', agent.turn);
+    let lesson = '';
+    if (wantNotes) {
+      if (d.notes && !/^updated summary/i.test(d.notes) && document.activeElement !== $('notes')) { memory.notes = limitWords(d.notes, 80); flash('notesState', 'Updated by the AI'); }
+      lesson = memory.addLesson(d.lesson);
+      agent.sinceNotes = 0; agent.eventNote = false;
+    }
+
+    // Act
+    emu.release('thinking'); setLed('on');
+    const isDir = d.button in DIRS, steps = facts.mode === 'walk' && isDir ? clamp(d.repeat, 1, settings.maxSteps) : 1;
+    flashKey(d.button);
+    let outcome = '';
+    if (facts.mode === 'walk' && isDir) {
+      const r = await emu.walk(d.button, steps);
+      outcome = r.moved ? `moved ${r.moved} step${r.moved > 1 ? 's' : ''}${r.result.includes('blocked') ? ', then blocked' : ''}` : r.result;
+    } else await emu.tap(d.button, facts.on || !isDir ? PRESS_FRAMES : 12);
+    agent.history.push(`${d.button}${outcome ? ` (${outcome})` : ''}`); if (agent.history.length > 12) agent.history.shift();
+    agent.lastButton = d.button;
+    agent.avg = agent.avg ? agent.avg * 0.85 + d.ms * 0.15 : d.ms;
+    addLog({ button: d.button, thought: d.thought || 'No reason given.', by: d.by, facts, shot, lesson, outcome, ms: d.ms, tokens: d.tokens, prompt: d.prompt });
+    refreshAI();
+
+    // Wait, then keep things safe for a crash or a closed tab
+    await settle();
+    if (agent.turn % 40 === 0) checkpoint(facts.place || `Turn ${agent.turn}`);
+    if (agent.turn % 10 === 0) { emu.autosave(); atlas.save(); }
+  }
+  emu.release('thinking');
+  setLed(emu.loaded ? 'on' : '');
+}
+
+async function startAgent() {
+  if (agent.on || !engine.ready || !emu.loaded) return;
+  agent.on = true; agent.stale = false; agent.lastFacts = null; agent.lastGrey = null; agent.stuck = 0; agent.errors = 0;
+  store.set('poke_ai_running', '1');
+  emu.release('user'); showLive('', 'Thinking…'); refreshAI();
+  try { agent.wake = await navigator.wakeLock?.request('screen'); } catch { /* the screen may dim */ }
+  agentLoop().catch((e) => { console.error(e); stopAgent(); banner(`The AI stopped: ${e.message}`, true); });
+}
+function stopAgent() {
+  if (!agent.on) return;
+  agent.on = false; engine.stop(); store.del('poke_ai_running');
+  agent.wake?.release().catch(() => {}); agent.wake = null;
+  emu.release('thinking'); emu.autosave(); atlas.save();
+  showLive('', 'The AI is paused.'); refreshAI();
+}
+
+/* ------------------------------------------------------------------ *
+ * 8. Checkpoints, export and import
+ * ------------------------------------------------------------------ */
+function checkpoint(label) {
+  if (!emu.loaded) return false;
+  const all = store.json('poke_ai_saves', {}), list = all[emu.base] ??= [];
+  const slot = list.length < 5 ? [1, 2, 3, 4, 5].find((s) => !list.some((c) => c.slot === s)) : list.reduce((a, b) => (a.t < b.t ? a : b)).slot;
+  if (!emu.saveSlot(slot)) return false;
+  all[emu.base] = [...list.filter((c) => c.slot !== slot), { slot, label, t: Date.now(), turn: agent.turn }].sort((a, b) => b.t - a.t);
+  store.setJson('poke_ai_saves', all); renderSaves();
+  return true;
+}
+function renderSaves() {
+  const list = (emu.loaded && store.json('poke_ai_saves', {})[emu.base]) || [], ul = $('saves');
+  ul.replaceChildren(...list.map((c) => {
+    const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
+    s.textContent = `${c.label}, turn ${c.turn}, ${new Date(c.t).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`;
+    b.type = 'button'; b.textContent = 'Load';
+    b.onclick = () => {
+      agent.stale = agent.on; agent.lastFacts = null; agent.stuck = 0;
+      if (emu.loadSlot(c.slot)) { memory.log(`Went back to checkpoint "${c.label}"`); banner(''); } else banner('That checkpoint could not be loaded.', true);
+    };
+    li.append(s, b); return li;
+  }));
+}
+
+async function buildExport() {
+  atlas.save();
+  const out = { app: 'emerald-ai-player', version: 1, exportedAt: new Date().toISOString(), notes: memory.notes, lessons: memory.lessons, goal: store.get('poke_ai_goal'), journal: memory.journal, visits: atlas.maps, turns: agent.turn };
+  if ($('exportGame').checked && emu.loaded) {
+    const path = emu.statePath(8);
+    if (emu.M.saveState(8)) {
+      const state = emu.M.FS.readFile(path); emu.M.FS.unlink(path);
+      const save = emu.M.getSave();
+      out.game = { code: emu.code, title: emu.title, state: toBase64(await gzip(state)), save: save ? toBase64(await gzip(save)) : '' };
+    }
+  }
+  return out;
+}
+async function exportAll() {
+  const data = await buildExport(), stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+  const file = new File([JSON.stringify(data)], `emerald-ai-${stamp}.json`, { type: 'application/json' });
+  if (IS_PHONE && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); flash('moveState', 'Exported'); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  flash('moveState', `Saved as ${file.name}`);
+}
+
+let incoming = null, waitingGame = null;
+async function readImport(file) {
+  let d;
+  try { d = JSON.parse(await file.text()); } catch { d = null; }
+  if (d?.app !== 'emerald-ai-player' || !Array.isArray(d.lessons)) { banner('That file is not an export from this app.', true); return; }
+  incoming = d;
+  const places = Object.keys(d.visits ?? {}).length, n = d.lessons.length;
+  $('importSummary').textContent = `Exported ${new Date(d.exportedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}: ${n} lesson${n === 1 ? '' : 's'}, ${d.journal?.length ?? 0} history entries, ${places} explored map${places === 1 ? '' : 's'}${d.game ? ' and a game position' : ''}. The notes for this run will be replaced either way.`;
+  $('importGameRow').hidden = !d.game; $('importGame').checked = !!d.game; $('importBox').hidden = false;
+}
+async function applyImport(replace) {
+  const d = incoming; if (!d) return;
+  stopAgent();
+  const text = (v) => (typeof v === 'string' ? v : '');
+  memory.notes = text(d.notes);
+  const theirs = d.lessons.filter((l) => typeof l === 'string' && l.trim()).map((l) => l.replace(/\s+/g, ' ').trim());
+  const mine = replace ? [] : memory.lessons;
+  memory.lessons = [...mine, ...theirs.filter((l) => !mine.some((m) => memory.similar(m, l)))];
+  if (replace || !store.get('poke_ai_goal')) { store.set('poke_ai_goal', text(d.goal)); $('goal').value = text(d.goal); }
+  const entries = (Array.isArray(d.journal) ? d.journal : []).filter((j) => Number.isFinite(j?.t) && typeof j.text === 'string');
+  const seen = new Set(replace ? [] : memory.journal.map((j) => j.t + j.text));
+  memory.journal = [...(replace ? [] : memory.journal), ...entries.filter((j) => !seen.has(j.t + j.text))].sort((a, b) => a.t - b.t).slice(-300);
+  store.setJson('poke_ai_journal', memory.journal); renderJournal();
+  if (replace) atlas.maps = {};
+  for (const [key, tiles] of Object.entries(d.visits ?? {})) if (/^\d+\.\d+$/.test(key) && tiles && typeof tiles === 'object') {
+    const m = atlas.maps[key] ??= {};
+    for (const [k, v] of Object.entries(tiles)) if (/^-?\d+,-?\d+$/.test(k) && Number.isFinite(v)) m[k] = Math.max(m[k] || 0, v);
+  }
+  atlas.dirty = true; atlas.save();
+  if (Number.isFinite(d.turns)) { agent.turn = replace ? d.turns : Math.max(agent.turn, d.turns); store.setJson('poke_ai_turns', agent.turn); }
+  if (d.game && $('importGame').checked) { waitingGame = d.game; if (emu.loaded) await applyGamePosition(); else banner('Notes imported. Load your ROM to continue from the exported position.'); }
+  incoming = null; $('importBox').hidden = true; flash('moveState', 'Imported');
+}
+async function applyGamePosition() {
+  const g = waitingGame; if (!g || !emu.loaded) return;
+  waitingGame = null;
+  if (g.code !== emu.code || g.title !== emu.title) { banner(`The exported position is from ${g.title || 'another game'}, but ${emu.title} is loaded. The notes were imported, the position was not.`); return; }
+  try {
+    const path = emu.statePath(8);
+    checkpoint('Before import');
+    emu.M.FS.writeFile(path, await gunzip(fromBase64(g.state)));
+    const ok = emu.M.loadState(8); emu.M.FS.unlink(path);
+    if (!ok) throw new Error('state rejected');
+    emu.autosave(); memory.log('Continued from an imported position');
+  } catch (e) { console.warn(e); banner('The notes were imported, but the game position could not be opened.', true); }
+}
+
+/* ------------------------------------------------------------------ *
+ * 9. Interface
+ * ------------------------------------------------------------------ */
+const mb = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : `${Math.round(n / 1e6)} MB`);
+const settings = Object.assign({ device: IS_PHONE ? 'iphone' : 'pc', model: '', speed: 3, sound: false, freeze: true, wait: 1200, maxSteps: 4, notesEvery: 0 }, store.json('poke_ai_settings', {}));
+if (!DEVICES[settings.device]) settings.device = 'pc';
+if (!MODELS[settings.model]) settings.model = DEVICES[settings.device].model;
+settings.notesEvery ||= DEVICES[settings.device].notesEvery;
+const saveSettings = () => store.setJson('poke_ai_settings', settings);
+
+const flashTimers = {};
+function flash(id, text) { $(id).textContent = text; clearTimeout(flashTimers[id]); flashTimers[id] = setTimeout(() => { $(id).textContent = ''; }, 4000); }
+function setLed(mode) { const l = $('led'); l.className = `led ${mode}`; l.textContent = mode === 'think' ? 'AI thinking' : mode === 'on' ? (agent.on ? 'AI playing' : 'On') : 'Off'; }
+function flashKey(k) { const b = document.querySelector(`.shell [data-key=${k}]`); b?.classList.add('down'); setTimeout(() => { if (!emu.down.has(k)) b?.classList.remove('down'); }, 260); }
+function setLoad(percent, text) { $('bar').value = percent; $('loadText').textContent = text; }
+function showLive(json, plain) {
+  const el = $('live');
+  if (plain !== undefined) { el.textContent = plain; $('dockLive').textContent = agent.on ? plain : ''; el.classList.add('muted'); return; }
+  const t = json.match(/"thought":\s*"((?:[^"\\]|\\.)*)/)?.[1] ?? '';
+  el.textContent = $('dockLive').textContent = t || 'Thinking…'; el.classList.toggle('muted', !t);
+}
+
+function addLog(e) {
+  const li = document.createElement('li'), chip = document.createElement('span'), what = document.createElement('span');
+  chip.className = e.note ? 'chip note' : 'chip'; chip.textContent = e.note ?? e.button;
+  what.className = e.warn ? 'what warn' : 'what'; what.textContent = e.thought; li.append(chip, what);
+  const meta = [e.facts?.place, e.outcome, e.ms && `${(e.ms / 1000).toFixed(1)} s`].filter(Boolean).join(', ');
+  if (meta) li.append(Object.assign(document.createElement('span'), { className: 'meta num', textContent: `Turn ${agent.turn}: ${meta}` }));
+  if (e.by === 'unstick') li.append(Object.assign(document.createElement('span'), { className: 'meta warn', textContent: 'The AI repeated a move that wasn\'t working, so the app picked this button.' }));
+  if (e.by === 'unreadable') li.append(Object.assign(document.createElement('span'), { className: 'meta warn', textContent: 'The AI\'s answer had no usable button, so the app picked this one.' }));
+  if (e.lesson) li.append(Object.assign(document.createElement('span'), { className: 'meta', textContent: `New lesson: ${e.lesson}` }));
+  if (e.shot) {
+    const det = document.createElement('details'), sum = document.createElement('summary');
+    sum.textContent = 'What the AI saw'; det.append(sum);
+    det.addEventListener('toggle', () => {
+      if (!det.open || det.children.length > 1) return;
+      det.append(Object.assign(new Image(240, 160), { src: e.shot.thumb, alt: 'Game screen on this turn' }), Object.assign(document.createElement('pre'), { textContent: e.prompt.user }));
+    });
+    li.append(det);
+  }
+  const log = $('log'); log.prepend(li);
+  while (log.children.length > 80) log.lastChild.remove();
+}
+function renderJournal() {
+  const items = memory.journal.slice(-80).reverse();
+  $('journal').replaceChildren(...(items.length ? items.map((j) => Object.assign(document.createElement('li'), { textContent: `${new Date(j.t).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}: ${j.text}` })) : [Object.assign(document.createElement('li'), { className: 'muted', textContent: 'New places, battles and badges will be listed here.' })]));
+}
+
+function refreshGameBar() {
+  $('pauseGame').disabled = !emu.loaded; $('pauseGame').textContent = emu.holds.has('user') ? 'Resume game' : 'Pause game';
+  $('saveNow').disabled = $('resetConsole').disabled = !emu.loaded; $('changeRom').hidden = !emu.loaded;
+}
+function refreshAI() {
+  const b = $('toggleAI'), can = engine.ready && emu.loaded;
+  b.disabled = !can && !agent.on; b.textContent = agent.on ? 'Pause AI' : 'Start AI'; b.classList.toggle('running', agent.on);
+  $('aiHint').textContent = !emu.loaded && !engine.ready ? 'Load a game and a model first.' : !emu.loaded ? 'Load a game first.' : !engine.ready ? 'Load the AI model first.'
+    : agent.turn ? `Turn ${agent.turn}${agent.avg ? `, about ${(agent.avg / 1000).toFixed(1)} s per decision` : ''}` : 'Ready to play.';
+}
+function applyDevice(name, fresh) {
+  settings.device = name;
+  if (fresh) { settings.model = DEVICES[name].model; settings.notesEvery = DEVICES[name].notesEvery; saveSettings(); }
+  document.querySelector(`input[name=device][value=${name}]`).checked = true;
+  $('model').value = settings.model; $('notesEvery').value = settings.notesEvery;
+  if (fresh && engine.ready && engine.key !== settings.model) setLoad(0, 'The switch changed the model. Load it to use it. Until then the AI keeps the loaded one.');
+}
+
+async function loadModel() {
+  const btn = $('loadModel'), key = settings.model;
+  stopAgent(); btn.disabled = true; store.set('poke_ai_loading', key);
+  try {
+    navigator.storage?.persist?.().catch(() => {});
+    setLoad(0, 'Checking this device…');
+    engine.onProgress = (p) => setLoad((p.loaded / p.total) * 100, p.loaded < p.total ? `Loading the model, ${mb(p.loaded)} of ${mb(p.total)}` : 'Starting the model. This can take a minute…');
+    await engine.load(key);
+    setLoad(100, 'Trying a first answer…');
+    const c = Object.assign(document.createElement('canvas'), { width: 480, height: 320 }), x = c.getContext('2d');
+    x.fillStyle = '#7bc96f'; x.fillRect(0, 0, 480, 320);
+    const r = await engine.generate({ system: 'Answer with JSON only.', user: 'Text is waiting on the screen. Which button continues? Answer {"thought": "...", "button": "A"}', image: c.toDataURL(), prefill: PREFILL, maxTokens: 48, temperature: 0 });
+    const readable = (r.text.slice(PREFILL.length).match(/[a-z]{3,}/gi) ?? []).length >= 2;
+    const where = engine.device === 'webgpu' ? 'on the graphics chip' : 'on the processor. This browser has no WebGPU, so expect very slow turns';
+    setLoad(100, readable ? `Ready, running ${where}. It is saved for offline use.` : 'The model loaded, but its test answer is unreadable on this device. Pick another model.');
+    if (!readable) engine.ready = false;
+  } catch (e) {
+    console.error(e); engine.close();
+    const m = String(e.message);
+    setLoad(0, 'The model did not load.');
+    banner(/memory|alloc|buffer|bad_alloc|OOM/i.test(m) ? `This device ran out of memory for the model. Pick a smaller one. (${m.slice(0, 160)})`
+      : /fetch|network|Download|resolve/i.test(m) ? `The model could not be downloaded. Check the internet connection and try again. (${m.slice(0, 160)})` : `The model could not be started: ${m.slice(0, 240)}`, true);
+  }
+  store.del('poke_ai_loading'); btn.disabled = false; btn.textContent = engine.ready ? 'Load again' : 'Load AI model'; refreshAI();
+}
+
+async function openRom(bytes, name) {
+  stopAgent(); banner('');
+  $('empty').hidden = false; $('emptyText').textContent = 'Starting the game…';
+  try {
+    await emu.start(bytes, name);
+    $('empty').hidden = true; setLed('on'); refreshGameBar(); refreshAI(); renderSaves();
+    agent.lastFacts = null; agent.battle = null; agent.badges = agent.partySize = -1; agent.place = ''; agent.history = []; agent.trail = [];
+    if (waitingGame) { await emu.perFrame((f) => f > 30); await applyGamePosition(); }
+  } catch (e) {
+    console.error(e); $('emptyText').textContent = 'Choose your Pokémon Emerald ROM file to start.'; banner(e.message, true);
+  }
+}
+
+// Tap twice to confirm anything that deletes text.
+function confirmTap(btn, action) {
+  const label = btn.textContent; let armed = 0;
+  btn.onclick = () => {
+    if (armed) { clearTimeout(armed); armed = 0; btn.textContent = label; action(); return; }
+    btn.textContent = 'Tap again to confirm'; armed = setTimeout(() => { armed = 0; btn.textContent = label; }, 3500);
+  };
+}
+
+function setupInterface() {
+  for (const [k, m] of Object.entries(MODELS)) $('model').add(new Option(m.name, k));
+  applyDevice(settings.device, false);
+  $('speed').value = String(settings.speed); $('freeze').checked = settings.freeze; $('wait').value = settings.wait; $('maxSteps').value = settings.maxSteps;
+  $('notes').value = memory.notes; $('lessons').value = memory.lessons.join('\n'); $('goal').value = store.get('poke_ai_goal');
+  renderJournal(); refreshGameBar(); refreshAI(); soundLabel();
+
+  document.querySelectorAll('input[name=device]').forEach((r) => { r.onchange = () => applyDevice(r.value, true); });
+  document.querySelectorAll('.romInput').forEach((i) => {
+    if (IS_IOS) i.removeAttribute('accept');   // iOS greys out .gba files otherwise
+    i.onchange = async () => { const f = i.files[0]; i.value = ''; if (f) openRom(new Uint8Array(await f.arrayBuffer()), f.name); };
+  });
+  const lastRom = store.get('poke_ai_rom');
+  if (lastRom) { $('resumeGame').hidden = false; $('resumeGame').textContent = `Continue ${lastRom}`; $('resumeGame').onclick = () => openRom(null, lastRom); }
+
+  // On-screen buttons
+  document.querySelectorAll('.shell .key').forEach((b) => {
+    const k = b.dataset.key;
+    const press = (e) => { e.preventDefault(); if (!emu.loaded) return; try { b.setPointerCapture(e.pointerId); } catch { /* synthetic event */ } manual(); b.classList.add('down'); emu.keyDown(k); };
+    const up = () => { if (!emu.down.has(k)) return; b.classList.remove('down'); emu.keyUp(k); };
+    b.addEventListener('pointerdown', press);
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    b.addEventListener('click', (e) => { if (e.detail === 0 && emu.loaded) { manual(); emu.tap(k); flashKey(k); } });   // keyboard or screen reader
+  });
+
+  // Keyboard. Registered before the emulator's own handler, which would swallow typing in the notes.
+  const KEYS = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', x: 'A', X: 'A', z: 'B', Z: 'B', Enter: 'START', Backspace: 'SELECT', a: 'L', A: 'L', s: 'R', S: 'R' };
+  const onKey = (e) => {
+    e.stopImmediatePropagation();
+    const k = KEYS[e.key];
+    if (!k || !emu.loaded || e.type === 'keypress' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!emu.down.has(k) && e.target.closest?.('input,textarea,select,summary,#log,button,.filebtn')) return;
+    e.preventDefault();
+    const b = document.querySelector(`.shell [data-key=${k}]`);
+    if (e.type === 'keydown') { if (e.repeat) return; manual(); emu.keyDown(k); b.classList.add('down'); } else if (emu.down.has(k)) { emu.keyUp(k); b.classList.remove('down'); }
+  };
+  for (const t of ['keydown', 'keyup', 'keypress']) window.addEventListener(t, onKey, true);
+  window.addEventListener('blur', () => { for (const k of [...emu.down]) { emu.keyUp(k); document.querySelector(`.shell [data-key=${k}]`)?.classList.remove('down'); } });
+
+  $('speed').onchange = (e) => { settings.speed = Number(e.target.value); saveSettings(); if (emu.loaded) emu.M.setFastForwardMultiplier(settings.speed); };
+  $('pauseGame').onclick = () => (emu.holds.has('user') ? emu.release('user') : (stopAgent(), emu.hold('user')));
+  $('sound').onclick = () => { settings.sound = !settings.sound; saveSettings(); if (emu.loaded) { emu.M.setVolume(settings.sound ? 0.6 : 0); emu.M.SDL2?.audioContext?.resume?.(); } soundLabel(); };
+  $('saveNow').onclick = () => { if (!checkpoint(readFacts().place || 'Saved by you')) banner('The checkpoint could not be saved.', true); };
+  confirmTap($('resetConsole'), () => {
+    stopAgent(); emu.release('user');
+    emu.M.setCoreSettings({ restoreAutoSaveStateOnLoad: false }); emu.M.quickReload(); emu.M.setCoreSettings({ restoreAutoSaveStateOnLoad: true }); gameData.reset();
+  });
+
+  $('model').onchange = (e) => { settings.model = e.target.value; saveSettings(); if (engine.ready && engine.key !== settings.model) setLoad(0, 'Press Load to switch to this model.'); };
+  $('loadModel').onclick = loadModel;
+  $('toggleAI').onclick = () => (agent.on ? stopAgent() : startAgent());
+  $('clearLog').onclick = () => $('log').replaceChildren();
+
+  $('notes').oninput = (e) => { store.set('poke_ai_notes', e.target.value); flash('notesState', 'Saved'); };
+  $('lessons').oninput = (e) => store.set('poke_ai_lessons', e.target.value);
+  $('goal').oninput = (e) => store.set('poke_ai_goal', e.target.value);
+  confirmTap($('clearNotes'), () => { store.set('poke_ai_notes', ''); $('notes').value = ''; flash('notesState', 'Cleared'); });
+  confirmTap($('clearLessons'), () => { store.set('poke_ai_lessons', ''); $('lessons').value = ''; });
+  confirmTap($('newRun'), () => {
+    stopAgent();
+    if (memory.notes.trim()) memory.log(`Run ended after turn ${agent.turn}. Last notes: ${memory.notes}`);
+    memory.notes = ''; $('notes').value = ''; atlas.maps = {}; atlas.dirty = true; atlas.save();
+    agent.turn = 0; store.setJson('poke_ai_turns', 0); agent.history = []; agent.trail = []; agent.sinceNotes = 99; agent.avg = 0;
+    memory.log('New run started'); refreshAI(); banner('New run: the lessons stay, the run notes and explored map are cleared. To play from the beginning, press Restart game under Saves and pick NEW GAME.');
+  });
+
+  const num = (id, key, lo, hi) => { $(id).onchange = (e) => { settings[key] = clamp(Math.round(Number(e.target.value)) || lo, lo, hi); e.target.value = settings[key]; saveSettings(); }; };
+  num('wait', 'wait', 100, 6000); num('maxSteps', 'maxSteps', 1, 8); num('notesEvery', 'notesEvery', 1, 50);
+  $('freeze').onchange = (e) => { settings.freeze = e.target.checked; saveSettings(); if (!settings.freeze) emu.release('thinking'); };
+
+  $('export').onclick = () => exportAll().catch((e) => { console.error(e); banner(`The export failed: ${e.message}`, true); });
+  $('importFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) readImport(f); };
+  $('importMerge').onclick = () => applyImport(false); $('importReplace').onclick = () => applyImport(true);
+  $('importCancel').onclick = () => { incoming = null; $('importBox').hidden = true; };
+
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { emu.autosave(); atlas.save(); return; }
+    if (agent.on) try { agent.wake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed right now */ }
+  });
+  window.addEventListener('pagehide', () => { emu.autosave(); atlas.save(); store.del('poke_ai_running'); });
+
+  // Once a second: real speed, game-data status, and what the AI would read right now
+  let lastFrame = 0, lastTime = performance.now();
+  setInterval(() => {
+    const now = performance.now(), fps = ((emu.frame - lastFrame) * 1000) / (now - lastTime); lastFrame = emu.frame; lastTime = now;
+    if (!emu.loaded) return;
+    if (!gameData.on && !agent.on && !emu.holds.size && !['unsupported', 'modified', 'searching'].includes(gameData.state) && emu.frame > 60) gameData.locate();
+    const data = { on: 'game data on', unsupported: 'no game data for this game, screenshots only', modified: 'this ROM is modified, screenshots only', none: 'looking for game data', searching: 'looking for game data' }[gameData.state];
+    $('gameStatus').textContent = `${emu.title || emu.romName}: ${emu.holds.size ? 'paused' : `${(fps / 59.73).toFixed(1)}x speed`}, ${data}.`;
+    if (!agent.on && gameData.on) try { $('facts').textContent = readFacts().lines.join('\n'); } catch (e) { console.warn(e); }
+  }, 1000);
+}
+function soundLabel() { $('sound').textContent = settings.sound ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', settings.sound); }
+// You press a button while the AI is thinking: let the game run and make the AI look again afterwards.
+function manual() { if (agent.on) agent.stale = true; emu.release('thinking'); emu.release('user'); }
+
+/* ------------------------------------------------------------------ *
+ * 10. Start-up: security headers through sw.js, crash notes
+ * ------------------------------------------------------------------ */
+async function prepare() {
+  if (location.protocol === 'file:') return 'Open this page through a web server. Browsers block the emulator and the AI when the file is opened directly (file://).';
+  if (!window.isSecureContext) return 'This address is not secure. Use https://, or http://localhost on the same computer.';
+  let swProblem = '';
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }
+    catch (e) { console.warn(e); swProblem = 'sw.js could not be loaded. Put it in the same folder as index.html.'; }
+  } else swProblem = 'This browser blocks service workers, for example in private browsing. Use a normal window.';
+  if (window.crossOriginIsolated) { sessionStorage.removeItem('reloads'); return ''; }
+  if (swProblem) return swProblem;
+  const n = Number(sessionStorage.getItem('reloads') || 0);
+  if (n < 2) { sessionStorage.setItem('reloads', n + 1); location.reload(); return new Promise(() => {}); }
+  sessionStorage.removeItem('reloads');
+  return 'The browser did not switch on the protection the emulator needs. Reload the page once more, or update the browser.';
+}
+
+setupInterface();
+const problem = await prepare();
+if (problem) {
+  banner(problem, true);
+  document.querySelectorAll('.romInput').forEach((i) => { i.disabled = true; }); $('resumeGame').disabled = true; $('loadModel').disabled = true;
+} else {
+  const interrupted = store.get('poke_ai_loading');
+  if (interrupted) {
+    store.del('poke_ai_loading');
+    const smaller = { 'qwen-2b': 'qwen-0.8b', 'qwen-0.8b': 'qwen-0.8b-compact', 'qwen-0.8b-compact': 'smolvlm-256m' }[interrupted];
+    if (smaller) { settings.model = smaller; saveSettings(); $('model').value = smaller; }
+    banner(`The page closed while the model was loading, usually because memory ran out.${smaller ? ` A smaller model is now selected: ${MODELS[smaller].name}.` : ''}`);
+  } else if (store.get('poke_ai_running')) banner('The page closed while the AI was playing. The notes are safe, and the game continues from the last automatic save.');
+  store.del('poke_ai_running');
+}
+// For curious people: open the browser console and type emeraldAI.
+window.emeraldAI = { emu, gameData, readFacts, memory, atlas, engine, agent, settings, parseDecision };
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>
